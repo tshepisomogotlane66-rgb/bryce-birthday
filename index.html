@@ -3,197 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Happy Belated Birthday Bryce!</title>
+  <title>belated bday bryce</title>
   <style>
-    :root {
-      --bg: #0b0c12;
-      --card: #141622;
-      --border: #2c3147;
-      --ink: #2b1d1d;
-      --text: #f5f7ff;
-      --muted: #9aa2c2;
-      --accent: #ff7aa8;
-      --accent-dark: #e05386;
-    }
-
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif;
+      background: #101116;
+      color: #f0eee9;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", ui-rounded, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
     }
 
-    .app {
+    .box {
       width: 100%;
-      max-width: 740px;
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+      max-width: 700px;
+      background: #191b22;
+      border: 2.5px solid #383c4a;
+      border-radius: 10px;
       overflow: hidden;
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      background: #10121c;
-      border-bottom: 1px solid var(--border);
+    .bar {
+      padding: 8px 14px;
+      background: #13151b;
+      border-bottom: 2px solid #2c303d;
       font-size: 13px;
-      color: var(--muted);
+      color: #a4a9ba;
+      display: flex;
+      justify-content: space-between;
     }
 
-    .stage {
+    .scene {
       position: relative;
       width: 100%;
-      height: 390px;
-      background: linear-gradient(180deg, #16192b 0%, #20243d 74%, #2a2838 74%, #1d1b29 100%);
+      height: 370px;
+      background: #171923;
       overflow: hidden;
     }
 
-    .ground-line {
+    .floor {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 96px;
-      height: 2px;
-      background: rgba(255, 255, 255, 0.14);
+      left: -10px;
+      right: -10px;
+      bottom: 54px;
+      height: 3px;
+      background: #4e5366;
+      transform: rotate(-0.4deg);
     }
 
-    .character {
+    .person {
       position: absolute;
-      bottom: 48px;
-      width: 118px;
-      height: 162px;
+      bottom: 42px;
+      width: 112px;
+      height: 154px;
       pointer-events: none;
     }
 
     .boy {
-      left: 68px;
-      animation: breathe 2.4s ease-in-out infinite;
+      left: 64px;
+      animation: jankyBob 1.9s steps(3, end) infinite;
     }
 
     .girl {
       right: -150px;
-      transition: right 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: right 1.4s ease-out;
     }
 
-    .girl.arrived {
-      right: 115px;
-      animation: breathe 2.2s ease-in-out infinite;
+    .girl.in {
+      right: 112px;
+      animation: jankyBob 1.7s steps(3, end) infinite;
     }
 
-    .cake-wrap {
+    .cake {
       position: absolute;
-      bottom: 58px;
-      right: 205px;
-      width: 78px;
-      height: 86px;
+      bottom: 50px;
+      right: 196px;
+      width: 74px;
+      height: 82px;
       opacity: 0;
-      transform: translateY(10px) scale(0.92);
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.35s ease;
       cursor: pointer;
     }
 
-    .cake-wrap.visible {
+    .cake.show {
       opacity: 1;
-      transform: translateY(0) scale(1);
     }
 
-    .flame-hit {
-      position: absolute;
-      top: 0;
-      left: 24px;
-      width: 30px;
-      height: 34px;
-      cursor: pointer;
+    .flame-group {
+      transform-origin: 37px 22px;
+      animation: roughFlicker 0.25s steps(2, end) infinite;
     }
 
-    .flame-shape {
-      transform-origin: 39px 24px;
-      animation: flameWiggle 0.45s ease-in-out infinite alternate;
-    }
-
-    .flame-shape.out {
+    .flame-group.blown {
       display: none;
     }
 
-    .smoke {
+    .puff {
       position: absolute;
       top: 4px;
-      left: 34px;
+      left: 32px;
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      background: rgba(235, 240, 255, 0.75);
-      animation: puffUp 1.1s ease-out forwards;
+      border: 2px solid #d5d8e3;
+      background: rgba(210, 214, 224, 0.5);
+      animation: puffAway 0.9s steps(5, end) forwards;
     }
 
     .bubble {
       position: absolute;
-      top: 34px;
-      right: 48px;
-      background: #fffdf9;
-      color: var(--ink);
-      border: 2.5px solid var(--ink);
-      border-radius: 16px;
-      padding: 11px 16px;
+      top: 30px;
+      right: 42px;
+      background: #faf6eb;
+      color: #231f20;
+      border: 2.5px solid #231f20;
+      border-radius: 12px 15px 11px 14px;
+      padding: 10px 14px;
       font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+      max-width: 260px;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-      max-width: 280px;
+      transform: rotate(-1deg);
+      transition: opacity 0.25s ease;
       z-index: 10;
     }
 
-    .bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -10px;
-      right: 42px;
-      width: 14px;
-      height: 14px;
-      background: #fffdf9;
-      border-right: 2.5px solid var(--ink);
-      border-bottom: 2.5px solid var(--ink);
-      transform: rotate(45deg);
-    }
-
-    .bubble.visible {
+    .bubble.show {
       opacity: 1;
-      transform: translateY(0);
     }
 
-    .letter-btn {
+    .letter-icon {
       position: absolute;
-      bottom: 66px;
-      left: 205px;
-      width: 72px;
-      height: 52px;
+      bottom: 62px;
+      left: 196px;
+      width: 68px;
+      height: 48px;
       cursor: pointer;
       opacity: 0;
-      transform: scale(0.7);
-      transition: opacity 0.4s ease, transform 0.4s ease;
+      transform: rotate(2deg);
+      transition: opacity 0.3s ease;
       z-index: 12;
     }
 
-    .letter-btn.visible {
+    .letter-icon.show {
       opacity: 1;
-      transform: scale(1);
-      animation: bobSmall 2s ease-in-out infinite;
+      animation: letterWiggle 1.4s steps(2, end) infinite;
     }
 
-    .party-layer {
+    .fx {
       position: absolute;
       inset: 0;
       pointer-events: none;
@@ -203,129 +164,126 @@
 
     .balloon {
       position: absolute;
-      bottom: -80px;
-      width: 38px;
-      height: 56px;
-      animation: riseBalloon 5.5s linear forwards;
+      bottom: -70px;
+      width: 34px;
+      height: 52px;
+      animation: goUp 4.8s linear forwards;
     }
 
-    .spark {
+    .dot-boom {
       position: absolute;
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      animation: popSpark 0.85s ease-out forwards;
+      animation: boomOut 0.7s steps(4, end) forwards;
     }
 
-    .modal-backdrop {
+    .overlay {
       display: none;
       position: absolute;
       inset: 0;
-      background: rgba(8, 10, 18, 0.78);
-      backdrop-filter: blur(3px);
+      background: rgba(10, 11, 16, 0.82);
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       z-index: 30;
     }
 
-    .modal-backdrop.open {
+    .overlay.open {
       display: flex;
     }
 
-    .letter-card {
+    .paper {
       width: 100%;
-      max-width: 440px;
-      background: #fffcf5;
-      color: var(--ink);
-      border: 2.5px solid var(--ink);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 12px 0 rgba(0, 0, 0, 0.35);
+      max-width: 420px;
+      background: #fbf7ed;
+      color: #231f20;
+      border: 2.5px solid #231f20;
+      border-radius: 10px 13px 9px 12px;
+      padding: 18px;
+      transform: rotate(-0.6deg);
     }
 
-    .letter-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--accent-dark);
-      margin-bottom: 10px;
-      letter-spacing: 0.04em;
-    }
-
-    .letter-body {
-      margin: 0 0 18px;
-      white-space: pre-wrap;
+    .paper h3 {
+      margin: 0 0 10px;
       font-size: 15px;
-      line-height: 1.6;
+      color: #c94b76;
     }
 
-    .cam-modal {
+    .paper p {
+      margin: 0 0 16px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .cam-box {
       display: none;
       position: absolute;
       inset: 0;
-      background: #0d0f18;
+      background: #11131a;
       z-index: 40;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      gap: 10px;
+      padding: 12px;
+      gap: 8px;
     }
 
-    .cam-modal.open {
+    .cam-box.open {
       display: flex;
     }
 
-    .cam-frame {
+    .cam-view {
       position: relative;
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       aspect-ratio: 4 / 3;
-      border-radius: 14px;
+      border: 2.5px solid #454a5c;
+      border-radius: 10px;
       overflow: hidden;
-      border: 2px solid var(--border);
-      background: #07080d;
+      background: #090a0e;
     }
 
-    .cam-frame video,
-    .cam-frame img {
+    .cam-view video,
+    .cam-view img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .cam-frame video.mirrored {
+    .cam-view video.flip {
       transform: scaleX(-1);
     }
 
-    .cam-girl {
+    .cam-girl-sticker {
       position: absolute;
-      right: 10px;
-      bottom: 6px;
-      width: 96px;
-      height: 132px;
+      right: 8px;
+      bottom: 4px;
+      width: 90px;
+      height: 124px;
       pointer-events: none;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     }
 
-    .dock {
-      padding: 16px 20px 20px;
-      background: #10121c;
+    .footer {
+      padding: 14px 16px 18px;
+      background: #13151b;
+      border-top: 2px solid #2c303d;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .hint {
+    .note {
       font-size: 13px;
-      color: var(--muted);
+      color: #9fa5b8;
       min-height: 18px;
       text-align: center;
     }
 
-    .btn-row {
+    .btns {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -335,441 +293,412 @@
     button {
       font: inherit;
       font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      background: #1d2136;
-      border: 2px solid #353b59;
-      border-radius: 12px;
-      padding: 10px 18px;
+      color: #f0eee9;
+      background: #232736;
+      border: 2px solid #484e63;
+      border-radius: 8px;
+      padding: 8px 16px;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
     button:hover {
-      border-color: var(--accent);
-      background: #252a45;
+      border-color: #ff85ad;
     }
 
-    button:active {
-      transform: translateY(1px);
+    button.main {
+      background: #e56b96;
+      border-color: #231f20;
+      color: #191316;
+      font-weight: bold;
     }
 
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #190d14;
+    @keyframes jankyBob {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(0.8deg); }
+      100% { transform: translateY(0) rotate(-0.6deg); }
     }
 
-    button.primary:hover {
-      background: #ff91b8;
-      border-color: #ff91b8;
+    @keyframes roughFlicker {
+      0% { transform: scale(1) rotate(-4deg); }
+      50% { transform: scale(1.1) rotate(5deg); }
+      100% { transform: scale(0.92) rotate(-2deg); }
     }
 
-    @keyframes breathe {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+    @keyframes puffAway {
+      0% { transform: translate(0, 0); opacity: 0.9; }
+      100% { transform: translate(10px, -32px); opacity: 0; }
     }
 
-    @keyframes bobSmall {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-5px) scale(1.03); }
+    @keyframes letterWiggle {
+      0% { transform: rotate(2deg); }
+      50% { transform: rotate(-2deg); }
+      100% { transform: rotate(2deg); }
     }
 
-    @keyframes flameWiggle {
-      0% { transform: rotate(-5deg) scale(0.96); }
-      100% { transform: rotate(5deg) scale(1.05); }
+    @keyframes goUp {
+      0% { transform: translateY(0); opacity: 0.95; }
+      100% { transform: translateY(-450px); opacity: 0; }
     }
 
-    @keyframes puffUp {
-      0% { transform: translate(0, 0) scale(0.6); opacity: 0.9; }
-      100% { transform: translate(8px, -36px) scale(1.8); opacity: 0; }
-    }
-
-    @keyframes riseBalloon {
-      0% { transform: translateY(0) translateX(0); opacity: 0.95; }
-      50% { transform: translateY(-230px) translateX(10px); opacity: 0.95; }
-      100% { transform: translateY(-470px) translateX(-8px); opacity: 0; }
-    }
-
-    @keyframes popSpark {
-      0% { transform: scale(0.4); opacity: 1; }
-      100% { transform: scale(5.5); opacity: 0; }
+    @keyframes boomOut {
+      0% { transform: scale(0.5); opacity: 1; }
+      100% { transform: scale(4.5); opacity: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="topbar">
-      <span>for bryce</span>
-      <span id="stageTag">scene 1</span>
+  <div class="box">
+    <div class="bar">
+      <span>bryce bday thing</span>
+      <span id="stepTxt">1</span>
     </div>
 
-    <div class="stage" id="stage">
-      <div class="party-layer" id="partyLayer"></div>
-      <div class="ground-line"></div>
+    <div class="scene" id="scene">
+      <div class="fx" id="fx"></div>
+      <div class="floor"></div>
 
-      <!-- Boy character (line art + soft pastel fill) -->
-      <div class="character boy" id="boy">
-        <svg viewBox="0 0 118 162" width="118" height="162">
-          <g stroke="#2b1d1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Boy standing alone -->
+      <div class="person boy">
+        <svg viewBox="0 0 112 154" width="112" height="154">
+          <g stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
             <!-- Messy hair -->
-            <path d="M27 56 C18 44, 22 22, 42 16 C56 12, 76 14, 88 26 C100 38, 96 58, 86 64 C78 60, 74 52, 66 56 C58 50, 48 52, 40 58 Z" fill="#6d473b" />
-            <!-- Face -->
-            <path d="M31 46 C31 32, 85 32, 85 48 C85 68, 74 78, 58 78 C42 78, 31 68, 31 46 Z" fill="#ffd9c4" />
-            <!-- Cheeks -->
-            <ellipse cx="42" cy="59" rx="5.5" ry="3.5" fill="#ff9aa9" stroke="none" opacity="0.65" />
-            <ellipse cx="74" cy="59" rx="5.5" ry="3.5" fill="#ff9aa9" stroke="none" opacity="0.65" />
-            <!-- Big expressive eyes -->
-            <circle cx="45" cy="51" r="8.5" fill="#2b1d1d" />
-            <circle cx="71" cy="51" r="8.5" fill="#2b1d1d" />
-            <circle cx="42.5" cy="48.5" r="3" fill="#ffffff" stroke="none" />
-            <circle cx="68.5" cy="48.5" r="3" fill="#ffffff" stroke="none" />
+            <path d="M28 52 C20 40, 26 20, 44 16 C60 12, 78 16, 86 28 C94 38, 90 54, 82 58 L32 58 Z" fill="#6b473b" />
+            <!-- Head -->
+            <path d="M33 44 C34 32, 80 32, 81 46 C81 65, 71 74, 57 74 C43 74, 33 65, 33 44 Z" fill="#ffd8c2" />
+            <!-- Eyes -->
+            <circle cx="46" cy="49" r="7" fill="#231f20" />
+            <circle cx="69" cy="49" r="7" fill="#231f20" />
+            <circle cx="44" cy="47" r="2.3" fill="#fff" stroke="none" />
+            <circle cx="67" cy="47" r="2.3" fill="#fff" stroke="none" />
             <!-- Shirt -->
-            <path d="M34 82 L82 82 L90 122 L26 122 Z" fill="#9bc9c7" />
+            <path d="M35 78 L79 78 L85 116 L29 116 Z" fill="#9bc5c3" />
             <!-- Arms -->
-            <path d="M34 86 L20 114" fill="none" />
-            <path d="M82 86 L95 114" fill="none" />
+            <path d="M35 82 L22 108" />
+            <path d="M79 82 L91 108" />
             <!-- Shorts & boots -->
-            <path d="M36 122 L80 122 L82 136 L62 136 L58 128 L54 136 L34 136 Z" fill="#3a333b" />
-            <path d="M40 136 L40 150 L33 155 L48 155 L48 136" fill="#7c3636" />
-            <path d="M68 136 L68 150 L61 155 L76 155 L76 136" fill="#7c3636" />
-            <!-- Cute little snack bag -->
-            <rect x="86" y="112" width="18" height="22" rx="4" fill="#ffd15c" />
-            <circle cx="95" cy="123" r="4.5" fill="#ff595e" stroke="none" />
+            <path d="M37 116 L77 116 L78 129 L60 129 L57 122 L54 129 L36 129 Z" fill="#3b363d" />
+            <path d="M41 129 L41 143 L35 147 L48 147 L48 129" fill="#7a3b3b" />
+            <path d="M66 129 L66 143 L60 147 L73 147 L73 129" fill="#7a3b3b" />
+            <!-- Snack bag -->
+            <rect x="83" y="106" width="16" height="20" rx="3" fill="#f7ce5e" />
+            <circle cx="91" cy="116" r="4" fill="#e85d5d" stroke="none" />
           </g>
         </svg>
       </div>
 
-      <!-- Girl character -->
-      <div class="character girl" id="girl">
-        <svg viewBox="0 0 118 162" width="118" height="162">
-          <g stroke="#2b1d1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Hair & side puffs -->
-            <circle cx="29" cy="34" r="10" fill="#c77d48" />
-            <circle cx="89" cy="34" r="10" fill="#c77d48" />
-            <path d="M28 56 C24 30, 40 16, 59 16 C78 16, 94 30, 90 58 C94 74, 88 86, 80 88 L38 88 C28 86, 24 72, 28 56 Z" fill="#c77d48" />
+      <!-- Girl holding cake -->
+      <div class="person girl" id="girl">
+        <svg viewBox="0 0 112 154" width="112" height="154">
+          <g stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <!-- Hair -->
+            <path d="M30 54 C26 30, 42 16, 58 16 C75 16, 89 30, 86 56 L88 84 L28 84 Z" fill="#c27c4c" />
             <!-- Face -->
-            <path d="M33 48 C33 34, 85 34, 85 50 C85 68, 74 78, 59 78 C44 78, 33 68, 33 48 Z" fill="#ffe2cf" />
-            <!-- Eyes & smile -->
-            <circle cx="47" cy="52" r="7.5" fill="#2b1d1d" />
-            <circle cx="71" cy="52" r="7.5" fill="#2b1d1d" />
-            <circle cx="44.8" cy="49.8" r="2.6" fill="#ffffff" stroke="none" />
-            <circle cx="68.8" cy="49.8" r="2.6" fill="#ffffff" stroke="none" />
-            <path d="M54 63 Q59 68 64 63" fill="none" />
+            <path d="M34 45 C35 33, 80 33, 81 47 C81 65, 71 74, 58 74 C45 74, 34 65, 34 45 Z" fill="#ffe0cc" />
+            <!-- Eyes & mouth -->
+            <circle cx="47" cy="49" r="6.5" fill="#231f20" />
+            <circle cx="69" cy="49" r="6.5" fill="#231f20" />
+            <circle cx="45" cy="47" r="2" fill="#fff" stroke="none" />
+            <circle cx="67" cy="47" r="2" fill="#fff" stroke="none" />
+            <path d="M53 60 Q58 64 63 60" />
             <!-- Dress -->
-            <path d="M38 82 L80 82 L92 126 L26 126 Z" fill="#ff94b8" />
-            <!-- Arms reaching toward cake -->
-            <path d="M36 88 L16 106" fill="none" />
-            <path d="M82 88 L96 108" fill="none" />
+            <path d="M39 78 L77 78 L87 120 L29 120 Z" fill="#f595b6" />
+            <!-- Arms -->
+            <path d="M38 83 L18 100" />
+            <path d="M78 83 L92 102" />
             <!-- Legs & shoes -->
-            <line x1="45" y1="126" x2="45" y2="150" />
-            <line x1="73" y1="126" x2="73" y2="150" />
-            <rect x="37" y="148" width="15" height="7" rx="3.5" fill="#ff7aa8" />
-            <rect x="66" y="148" width="15" height="7" rx="3.5" fill="#ff7aa8" />
+            <path d="M46 120 L46 143" />
+            <path d="M69 120 L69 143" />
+            <rect x="39" y="141" width="14" height="6" rx="3" fill="#f595b6" />
+            <rect x="62" y="141" width="14" height="6" rx="3" fill="#f595b6" />
           </g>
         </svg>
       </div>
 
-      <!-- Birthday cake -->
-      <div class="cake-wrap" id="cakeWrap" onclick="blowOutFlame()">
-        <svg viewBox="0 0 78 86" width="78" height="86">
-          <g stroke="#2b1d1d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Candle -->
-            <rect x="35" y="26" width="8" height="16" rx="2" fill="#9bd8ff" />
-            <!-- Flame -->
-            <g class="flame-shape" id="flameShape">
-              <path d="M39 6 C32 14, 32 23, 39 25 C46 23, 46 14, 39 6 Z" fill="#ff6b6b" />
-              <circle cx="39" cy="18" r="3" fill="#ffe066" stroke="none" />
+      <!-- Cake with flame -->
+      <div class="cake" id="cake" onclick="putOutFlame()">
+        <svg viewBox="0 0 74 82" width="74" height="82">
+          <g stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <rect x="33" y="25" width="8" height="15" rx="2" fill="#9cd3f5" />
+            <g class="flame-group" id="flame">
+              <path d="M37 6 C31 13, 31 21, 37 24 C43 21, 43 13, 37 6 Z" fill="#ff6b6b" />
             </g>
-            <!-- Cake body -->
-            <rect x="14" y="42" width="50" height="30" rx="8" fill="#ffd28a" />
-            <!-- Frosting top -->
-            <path d="M14 48 Q22 55 30 48 Q39 55 48 48 Q56 55 64 48 L64 44 Q58 39 39 39 Q20 39 14 44 Z" fill="#fff4e4" />
-            <!-- Plate -->
-            <ellipse cx="39" cy="75" rx="31" ry="5" fill="#e6ecf5" />
+            <rect x="14" y="40" width="46" height="28" rx="6" fill="#ffd185" />
+            <path d="M14 46 Q22 51 30 46 Q37 51 44 46 Q52 51 60 46 L60 42 L14 42 Z" fill="#fff3e0" />
+            <ellipse cx="37" cy="71" rx="29" ry="4.5" fill="#e2e6ee" />
           </g>
         </svg>
-        <div class="flame-hit" title="Tap the flame"></div>
       </div>
 
       <!-- Speech bubble -->
       <div class="bubble" id="bubble">happy belated birthday Bryce!</div>
 
-      <!-- Letter icon -->
-      <div class="letter-btn" id="letterBtn" onclick="openLetter()" title="Tap to open letter">
-        <svg viewBox="0 0 72 52" width="72" height="52">
-          <g stroke="#2b1d1d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="4" width="64" height="44" rx="7" fill="#fff8e7" />
-            <path d="M6 7 L36 29 L66 7" fill="none" />
-            <circle cx="36" cy="28" r="5" fill="#ff7aa8" />
+      <!-- Letter -->
+      <div class="letter-icon" id="letterIcon" onclick="openLetter()">
+        <svg viewBox="0 0 68 48" width="68" height="48">
+          <g stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <rect x="4" y="4" width="60" height="40" rx="5" fill="#fff7e4" />
+            <path d="M6 6 L34 26 L62 6" />
           </g>
         </svg>
       </div>
 
-      <!-- Letter reader modal -->
-      <div class="modal-backdrop" id="letterModal">
-        <div class="letter-card">
-          <div class="letter-title">A LETTER FOR BRYCE</div>
-          <p class="letter-body" id="letterBody"></p>
-          <button type="button" class="primary" onclick="closeLetter()">close letter</button>
+      <!-- Letter popup -->
+      <div class="overlay" id="letterOverlay">
+        <div class="paper">
+          <h3>for bryce</h3>
+          <p id="msgText"></p>
+          <button type="button" class="main" onclick="closeLetter()">exit letter</button>
         </div>
       </div>
 
-      <!-- Camera photo booth modal -->
-      <div class="cam-modal" id="camModal">
-        <div class="cam-frame">
-          <video id="camVideo" class="mirrored" autoplay playsinline muted></video>
-          <img id="camSnap" alt="Photo with girl character" style="display:none;" />
-          <div class="cam-girl">
-            <svg viewBox="0 0 118 162" width="100%" height="100%">
-              <g stroke="#2b1d1d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="29" cy="34" r="10" fill="#c77d48" />
-                <circle cx="89" cy="34" r="10" fill="#c77d48" />
-                <path d="M28 56 C24 30, 40 16, 59 16 C78 16, 94 30, 90 58 C94 74, 88 86, 80 88 L38 88 C28 86, 24 72, 28 56 Z" fill="#c77d48" />
-                <path d="M33 48 C33 34, 85 34, 85 50 C85 68, 74 78, 59 78 C44 78, 33 68, 33 48 Z" fill="#ffe2cf" />
-                <circle cx="47" cy="52" r="7.5" fill="#2b1d1d" />
-                <circle cx="71" cy="52" r="7.5" fill="#2b1d1d" />
-                <circle cx="44.8" cy="49.8" r="2.6" fill="#ffffff" stroke="none" />
-                <circle cx="68.8" cy="49.8" r="2.6" fill="#ffffff" stroke="none" />
-                <path d="M54 63 Q59 68 64 63" fill="none" />
-                <path d="M38 82 L80 82 L92 126 L26 126 Z" fill="#ff94b8" />
-                <line x1="45" y1="126" x2="45" y2="150" />
-                <line x1="73" y1="126" x2="73" y2="150" />
-                <rect x="37" y="148" width="15" height="7" rx="3.5" fill="#ff7aa8" />
-                <rect x="66" y="148" width="15" height="7" rx="3.5" fill="#ff7aa8" />
+      <!-- Camera popup -->
+      <div class="cam-box" id="camBox">
+        <div class="cam-view">
+          <video id="camVideo" class="flip" autoplay playsinline muted></video>
+          <img id="camImg" alt="Photo" style="display:none;" />
+          <div class="cam-girl-sticker">
+            <svg viewBox="0 0 112 154" width="100%" height="100%">
+              <g stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path d="M30 54 C26 30, 42 16, 58 16 C75 16, 89 30, 86 56 L88 84 L28 84 Z" fill="#c27c4c" />
+                <path d="M34 45 C35 33, 80 33, 81 47 C81 65, 71 74, 58 74 C45 74, 34 65, 34 45 Z" fill="#ffe0cc" />
+                <circle cx="47" cy="49" r="6.5" fill="#231f20" />
+                <circle cx="69" cy="49" r="6.5" fill="#231f20" />
+                <circle cx="45" cy="47" r="2" fill="#fff" stroke="none" />
+                <circle cx="67" cy="47" r="2" fill="#fff" stroke="none" />
+                <path d="M53 60 Q58 64 63 60" />
+                <path d="M39 78 L77 78 L87 120 L29 120 Z" fill="#f595b6" />
+                <path d="M46 120 L46 143" />
+                <path d="M69 120 L69 143" />
+                <rect x="39" y="141" width="14" height="6" rx="3" fill="#f595b6" />
+                <rect x="62" y="141" width="14" height="6" rx="3" fill="#f595b6" />
               </g>
             </svg>
           </div>
         </div>
-        <div class="btn-row">
-          <button type="button" id="snapBtn" class="primary" onclick="snapPhoto()">take photo</button>
-          <button type="button" id="retakeBtn" style="display:none;" onclick="retakePhoto()">retake</button>
-          <a id="downloadLink" download="bryce-birthday-photo.png" style="display:none;">
-            <button type="button" class="primary">save photo</button>
+        <div class="btns">
+          <button type="button" id="snapBtn" class="main" onclick="snap()">take pic</button>
+          <button type="button" id="retakeBtn" style="display:none;" onclick="retake()">retake</button>
+          <a id="saveBtn" download="bryce-photo.png" style="display:none;">
+            <button type="button" class="main">save pic</button>
           </a>
-          <button type="button" onclick="flipCamera()">flip camera</button>
-          <button type="button" onclick="closeCamera()">done</button>
+          <button type="button" onclick="flipCam()">flip cam</button>
+          <button type="button" onclick="closeCam()">close</button>
         </div>
-        <div class="hint" id="camHint"></div>
+        <div class="note" id="camNote"></div>
       </div>
     </div>
 
-    <div class="dock">
-      <div class="hint" id="hint"></div>
-      <div class="btn-row" id="btnRow"></div>
+    <div class="footer">
+      <div class="note" id="note"></div>
+      <div class="btns" id="btns"></div>
     </div>
   </div>
 
-  <canvas id="saveCanvas" style="display:none;"></canvas>
+  <canvas id="canvas" style="display:none;"></canvas>
 
   <script>
-    // Edit your personal note for Bryce right here:
-    const LETTER_MESSAGE = `Hey Bryce,
+    const MY_MESSAGE = `Hey Bryce,
 
-Happy belated birthday!! I'm so glad you're around and hope this year brings you good days, lots of laughs, and everything you're wishing for.
+Happy belated birthday!! Hope you're doing good and have a really nice year ahead.
 
-— with love`;
+— me`;
 
-    document.getElementById("letterBody").textContent = LETTER_MESSAGE;
+    document.getElementById("msgText").textContent = MY_MESSAGE;
 
-    const stage = document.getElementById("stage");
-    const partyLayer = document.getElementById("partyLayer");
     const girl = document.getElementById("girl");
-    const cakeWrap = document.getElementById("cakeWrap");
-    const flameShape = document.getElementById("flameShape");
+    const cake = document.getElementById("cake");
+    const flame = document.getElementById("flame");
     const bubble = document.getElementById("bubble");
-    const letterBtn = document.getElementById("letterBtn");
-    const stageTag = document.getElementById("stageTag");
-    const hint = document.getElementById("hint");
-    const btnRow = document.getElementById("btnRow");
+    const letterIcon = document.getElementById("letterIcon");
+    const fx = document.getElementById("fx");
+    const stepTxt = document.getElementById("stepTxt");
+    const note = document.getElementById("note");
+    const btns = document.getElementById("btns");
 
-    let step = "alone"; // alone -> wish -> flame_out -> party -> ask_photo
-    let flameLit = true;
-    let partyTimer = null;
+    let phase = "alone"; // alone -> wish -> blown -> party -> photo
+    let lit = true;
 
     setTimeout(() => {
-      girl.classList.add("arrived");
-      stageTag.textContent = "scene 2";
+      girl.classList.add("in");
+      stepTxt.textContent = "2";
       setTimeout(() => {
-        cakeWrap.classList.add("visible");
-        bubble.classList.add("visible");
-        step = "wish";
-        renderDock();
-      }, 1550);
-    }, 1100);
+        cake.classList.add("show");
+        bubble.classList.add("show");
+        phase = "wish";
+        drawBtns();
+      }, 1400);
+    }, 1000);
 
-    function renderDock() {
-      btnRow.innerHTML = "";
-      hint.textContent = "";
+    function drawBtns() {
+      btns.innerHTML = "";
+      note.textContent = "";
 
-      if (step === "alone") {
-        hint.textContent = "someone is coming over...";
-      } else if (step === "wish") {
-        hint.textContent = "tap the candle flame to blow it out";
+      if (phase === "alone") {
+        note.textContent = "just standing there...";
+      } else if (phase === "wish") {
+        note.textContent = "tap the flame to blow it out";
         const b = document.createElement("button");
-        b.className = "primary";
-        b.textContent = "blow out flame";
-        b.onclick = blowOutFlame;
-        btnRow.appendChild(b);
-      } else if (step === "flame_out") {
-        hint.textContent = "wish made! ready to celebrate?";
+        b.className = "main";
+        b.textContent = "blow flame";
+        b.onclick = putOutFlame;
+        btns.appendChild(b);
+      } else if (phase === "blown") {
+        note.textContent = "flame is out";
         const b = document.createElement("button");
-        b.className = "primary";
+        b.className = "main";
         b.textContent = "party time";
-        b.onclick = triggerParty;
-        btnRow.appendChild(b);
-      } else if (step === "party") {
-        hint.textContent = "she handed you a letter—tap it to read";
+        b.onclick = doParty;
+        btns.appendChild(b);
+      } else if (phase === "party") {
+        note.textContent = "tap the letter to read it";
         const b = document.createElement("button");
-        b.className = "primary";
+        b.className = "main";
         b.textContent = "open letter";
         b.onclick = openLetter;
-        btnRow.appendChild(b);
-      } else if (step === "ask_photo") {
-        hint.textContent = "wanna take a photo together?";
-        const yes = document.createElement("button");
-        yes.className = "primary";
-        yes.textContent = "take a photo";
-        yes.onclick = openCamera;
-        btnRow.appendChild(yes);
+        btns.appendChild(b);
+      } else if (phase === "photo") {
+        note.textContent = "wanna take a photo together?";
+        const b = document.createElement("button");
+        b.className = "main";
+        b.textContent = "take photo";
+        b.onclick = openCam;
+        btns.appendChild(b);
       }
     }
 
-    function blowOutFlame() {
-      if (!flameLit || step !== "wish") return;
-      flameLit = false;
-      flameShape.classList.add("out");
+    function putOutFlame() {
+      if (!lit || phase !== "wish") return;
+      lit = false;
+      flame.classList.add("blown");
 
       const puff = document.createElement("div");
-      puff.className = "smoke";
-      cakeWrap.appendChild(puff);
-      setTimeout(() => puff.remove(), 1100);
+      puff.className = "puff";
+      cake.appendChild(puff);
+      setTimeout(() => puff.remove(), 900);
 
-      bubble.textContent = "nice! hit party time!";
-      step = "flame_out";
-      stageTag.textContent = "scene 3";
-      renderDock();
+      bubble.textContent = "nice! press party time";
+      phase = "blown";
+      stepTxt.textContent = "3";
+      drawBtns();
     }
 
-    function spawnBalloon() {
-      const colors = ["#ff7aa8", "#ffd166", "#7bdff2", "#cdb4db", "#a8e6cf"];
+    function makeBalloon() {
+      const colors = ["#f595b6", "#ffd185", "#9cd3f5", "#c9b6e4"];
       const c = colors[Math.floor(Math.random() * colors.length)];
       const el = document.createElement("div");
       el.className = "balloon";
-      el.style.left = (8 + Math.random() * 84) + "%";
+      el.style.left = (10 + Math.random() * 80) + "%";
       el.innerHTML = `
-        <svg viewBox="0 0 38 56" width="38" height="56">
-          <line x1="19" y1="36" x2="19" y2="55" stroke="#d8ddf0" stroke-width="2" />
-          <ellipse cx="19" cy="19" rx="15" ry="18" fill="${c}" stroke="#2b1d1d" stroke-width="2.5" />
+        <svg viewBox="0 0 34 52" width="34" height="52">
+          <line x1="17" y1="32" x2="17" y2="51" stroke="#c8cddb" stroke-width="2" />
+          <ellipse cx="17" cy="17" rx="13" ry="15" fill="${c}" stroke="#231f20" stroke-width="2.5" />
         </svg>
       `;
-      partyLayer.appendChild(el);
-      setTimeout(() => el.remove(), 5500);
+      fx.appendChild(el);
+      setTimeout(() => el.remove(), 4800);
     }
 
-    function spawnFirework() {
-      const colors = ["#ff7aa8", "#ffd166", "#7bdff2", "#cdb4db", "#ff9f68"];
-      const cx = 14 + Math.random() * 72;
-      const cy = 10 + Math.random() * 34;
-      const color = colors[Math.floor(Math.random() * colors.length)];
+    function makeFirework() {
+      const colors = ["#ff7aa8", "#ffd166", "#7bdff2", "#cdb4db"];
+      const x = 15 + Math.random() * 70;
+      const y = 10 + Math.random() * 32;
+      const col = colors[Math.floor(Math.random() * colors.length)];
 
-      for (let i = 0; i < 8; i++) {
-        const angle = (Math.PI * 2 * i) / 8;
-        const spark = document.createElement("div");
-        spark.className = "spark";
-        spark.style.left = `calc(${cx}% + ${Math.cos(angle) * 28}px)`;
-        spark.style.top = `calc(${cy}% + ${Math.sin(angle) * 28}px)`;
-        spark.style.background = color;
-        partyLayer.appendChild(spark);
-        setTimeout(() => spark.remove(), 850);
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI * 2 * i) / 6;
+        const d = document.createElement("div");
+        d.className = "dot-boom";
+        d.style.left = `calc(${x}% + ${Math.cos(ang) * 22}px)`;
+        d.style.top = `calc(${y}% + ${Math.sin(ang) * 22}px)`;
+        d.style.background = col;
+        fx.appendChild(d);
+        setTimeout(() => d.remove(), 700);
       }
     }
 
-    function triggerParty() {
-      if (step !== "flame_out") return;
-      step = "party";
-      stageTag.textContent = "party time";
-      bubble.textContent = "here's a letter for you!";
-      letterBtn.classList.add("visible");
+    function doParty() {
+      if (phase !== "blown") return;
+      phase = "party";
+      stepTxt.textContent = "party";
+      bubble.textContent = "here's a letter for you";
+      letterIcon.classList.add("show");
 
-      for (let i = 0; i < 5; i++) {
-        setTimeout(spawnFirework, i * 260);
-        setTimeout(spawnBalloon, i * 320);
+      for (let i = 0; i < 4; i++) {
+        setTimeout(makeFirework, i * 300);
+        setTimeout(makeBalloon, i * 350);
       }
+      setInterval(() => {
+        makeFirework();
+        makeBalloon();
+      }, 1100);
 
-      partyTimer = setInterval(() => {
-        spawnFirework();
-        spawnBalloon();
-      }, 950);
-
-      renderDock();
+      drawBtns();
     }
 
     function openLetter() {
-      document.getElementById("letterModal").classList.add("open");
+      document.getElementById("letterOverlay").classList.add("open");
     }
 
     function closeLetter() {
-      document.getElementById("letterModal").classList.remove("open");
-      step = "ask_photo";
-      stageTag.textContent = "photo time";
+      document.getElementById("letterOverlay").classList.remove("open");
+      phase = "photo";
+      stepTxt.textContent = "photo";
       bubble.textContent = "wanna take a photo together?";
-      renderDock();
+      drawBtns();
     }
 
-    // Camera booth
     let stream = null;
-    let facingMode = "user";
+    let facing = "user";
 
-    async function openCamera() {
-      document.getElementById("camModal").classList.add("open");
-      await startStream();
+    async function openCam() {
+      document.getElementById("camBox").classList.add("open");
+      await startCam();
     }
 
-    async function startStream() {
-      const camHint = document.getElementById("camHint");
+    async function startCam() {
+      const camNote = document.getElementById("camNote");
       const video = document.getElementById("camVideo");
-      const snap = document.getElementById("camSnap");
+      const img = document.getElementById("camImg");
 
-      snap.style.display = "none";
+      img.style.display = "none";
       video.style.display = "block";
       document.getElementById("snapBtn").style.display = "inline-block";
       document.getElementById("retakeBtn").style.display = "none";
-      document.getElementById("downloadLink").style.display = "none";
+      document.getElementById("saveBtn").style.display = "none";
 
       if (stream) {
         stream.getTracks().forEach(t => t.stop());
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        camHint.textContent = "Camera needs an https:// link in Safari or Chrome.";
+        camNote.textContent = "needs an https:// link in Safari or Chrome";
         return;
       }
 
       try {
-        camHint.textContent = "Opening camera...";
+        camNote.textContent = "starting camera...";
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode },
+          video: { facingMode: facing },
           audio: false
         });
         video.srcObject = stream;
-        video.classList.toggle("mirrored", facingMode === "user");
-        camHint.textContent = "Tap take photo when ready!";
-      } catch (e) {
-        camHint.textContent = "Couldn't open camera (" + e.message + ").";
+        video.classList.toggle("flip", facing === "user");
+        camNote.textContent = "tap take pic";
+      } catch (err) {
+        camNote.textContent = "camera blocked or not working";
       }
     }
 
-    async function flipCamera() {
-      facingMode = facingMode === "user" ? "environment" : "user";
-      await startStream();
+    async function flipCam() {
+      facing = facing === "user" ? "environment" : "user";
+      await startCam();
     }
 
-    function snapPhoto() {
+    function snap() {
       const video = document.getElementById("camVideo");
-      const snap = document.getElementById("camSnap");
-      const canvas = document.getElementById("saveCanvas");
-      const camHint = document.getElementById("camHint");
+      const img = document.getElementById("camImg");
+      const canvas = document.getElementById("canvas");
+      const camNote = document.getElementById("camNote");
 
       const w = video.videoWidth || 640;
       const h = video.videoHeight || 480;
@@ -778,70 +707,63 @@ Happy belated birthday!! I'm so glad you're around and hope this year brings you
 
       const ctx = canvas.getContext("2d");
       ctx.save();
-      if (facingMode === "user") {
+      if (facing === "user") {
         ctx.translate(w, 0);
         ctx.scale(-1, 1);
       }
       ctx.drawImage(video, 0, 0, w, h);
       ctx.restore();
 
-      // Draw a cute corner sticker card with the girl character on the saved photo
-      const cw = Math.round(w * 0.24);
-      const ch = Math.round(h * 0.38);
-      const cx = w - cw - Math.round(w * 0.03);
-      const cy = h - ch - Math.round(h * 0.03);
+      // Simple drawn corner box with girl character on saved image
+      const bw = Math.round(w * 0.22);
+      const bh = Math.round(h * 0.34);
+      const bx = w - bw - 14;
+      const by = h - bh - 14;
 
-      ctx.fillStyle = "rgba(255, 252, 245, 0.92)";
-      ctx.strokeStyle = "#2b1d1d";
-      ctx.lineWidth = Math.max(2, Math.round(w * 0.004));
+      ctx.fillStyle = "rgba(251, 247, 237, 0.9)";
+      ctx.strokeStyle = "#231f20";
+      ctx.lineWidth = 3;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+
+      ctx.fillStyle = "#f595b6";
       ctx.beginPath();
-      ctx.roundRect(cx, cy, cw, ch, 14);
+      ctx.arc(bx + bw / 2, by + bh * 0.45, Math.min(bw, bh) * 0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#ff94b8";
+      ctx.fillStyle = "#ffe0cc";
       ctx.beginPath();
-      ctx.arc(cx + cw / 2, cy + ch * 0.42, Math.min(cw, ch) * 0.22, 0, Math.PI * 2);
+      ctx.arc(bx + bw / 2, by + bh * 0.38, Math.min(bw, bh) * 0.14, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-
-      ctx.fillStyle = "#ffe2cf";
-      ctx.beginPath();
-      ctx.arc(cx + cw / 2, cy + ch * 0.36, Math.min(cw, ch) * 0.16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "#2b1d1d";
-      ctx.font = `bold ${Math.max(12, Math.round(h * 0.028))}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.fillText("happy bday!", cx + cw / 2, cy + ch * 0.82);
 
       const url = canvas.toDataURL("image/png");
-      snap.src = url;
-      snap.style.display = "block";
+      img.src = url;
+      img.style.display = "block";
       video.style.display = "none";
 
-      const dl = document.getElementById("downloadLink");
-      dl.href = url;
-      dl.style.display = "inline-block";
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.href = url;
+      saveBtn.style.display = "inline-block";
       document.getElementById("snapBtn").style.display = "none";
       document.getElementById("retakeBtn").style.display = "inline-block";
-      camHint.textContent = "Tap save photo to keep it!";
+      camNote.textContent = "tap save pic to keep it";
     }
 
-    function retakePhoto() {
-      startStream();
+    function retake() {
+      startCam();
     }
 
-    function closeCamera() {
+    function closeCam() {
       if (stream) {
         stream.getTracks().forEach(t => t.stop());
         stream = null;
       }
-      document.getElementById("camModal").classList.remove("open");
+      document.getElementById("camBox").classList.remove("open");
     }
 
-    renderDock();
+    drawBtns();
   </script>
 </body>
 </html>

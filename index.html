@@ -3,26 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bryce_birthday.sh</title>
+  <title>Happy Belated Birthday Bryce!</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
     :root {
-      --bg: #050608;
-      --term: #0a0c11;
-      --border: #252c38;
-      --fg: #e6edf3;
-      --muted: #66707d;
-      --boy: #7cc4ff;
-      --boy-dim: #4682b4;
-      --girl: #ff9ec4;
-      --girl-dim: #d96b98;
-      --cake: #ffd180;
-      --frost: #fff3dc;
-      --flame: #ff5252;
+      --bg: #0d0e15;
+      --panel: #1b1c2b;
+      --border: #383a59;
+      --text: #ffffff;
       --accent: #ff6b9d;
-      --cyan: #67e8f9;
-      --gold: #fde047;
-      --purple: #c4b5fd;
-      --green: #86efac;
+      --btn-bg: #292a42;
+      --btn-hover: #ff4a82;
+      --gold: #ffd343;
     }
 
     * { box-sizing: border-box; }
@@ -31,853 +24,787 @@
       margin: 0;
       min-height: 100vh;
       background: var(--bg);
-      color: var(--fg);
-      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      color: var(--text);
+      font-family: 'Press Start 2P', monospace;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 10px;
+      overflow-x: hidden;
     }
 
-    .window {
+    .game-window {
       width: 100%;
-      max-width: 860px;
-      background: var(--term);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.9);
+      max-width: 720px;
+      background: var(--panel);
+      border: 4px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
-    .titlebar {
+    .top-bar {
+      background: #131420;
+      padding: 10px 14px;
+      border-bottom: 4px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 14px;
-      background: #0f131b;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 10px;
+      color: #8386a6;
     }
 
-    .dots { display: flex; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .dot.r { background: #ff5f56; }
-    .dot.y { background: #ffbd2e; }
-    .dot.g { background: #27c93f; }
+    .window-dots { display: flex; gap: 8px; }
+    .window-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .window-dot.r { background: #ff5f56; }
+    .window-dot.y { background: #ffbd2e; }
+    .window-dot.g { background: #27c93f; }
 
-    .screen {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background: #090a12;
+      overflow: hidden;
+      border-bottom: 4px solid var(--border);
     }
 
-    .canvas-wrap {
-      background: #07080c;
-      border: 1px solid #1a202c;
-      border-radius: 4px;
-      padding: 10px 12px;
-      overflow-x: auto;
+    /* Starry Background */
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image: 
+        radial-gradient(1px 1px at 40px 60px, #fff, transparent),
+        radial-gradient(1px 1px at 150px 120px, #fff, transparent),
+        radial-gradient(2px 2px at 280px 40px, #ffb3d9, transparent),
+        radial-gradient(1px 1px at 380px 160px, #fff, transparent),
+        radial-gradient(2px 2px at 460px 80px, #ffe494, transparent),
+        radial-gradient(1px 1px at 580px 50px, #fff, transparent),
+        radial-gradient(2px 2px at 640px 110px, #93e2ff, transparent);
+      opacity: 0.7;
     }
 
-    pre.grid {
-      margin: 0;
-      white-space: pre;
-      font-size: clamp(8.2px, 1.52vw, 11.8px);
-      line-height: 1.2;
-      letter-spacing: 0;
-      user-select: none;
+    /* Floor */
+    .floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 48px;
+      background: #181926;
+      border-top: 4px solid #282a40;
     }
 
-    .c-boy { color: var(--boy); }
-    .c-boy-dim { color: var(--boy-dim); }
-    .c-girl { color: var(--girl); }
-    .c-girl-dim { color: var(--girl-dim); }
-    .c-cake { color: var(--cake); }
-    .c-frost { color: var(--frost); }
-    .c-flame { color: var(--flame); font-weight: bold; }
-    .c-smoke { color: #9aa5b4; }
-    .c-speech { color: #ffffff; }
-    .c-box { color: #8b949e; }
-    .c-accent { color: var(--accent); }
-    .c-gold { color: var(--gold); }
-    .c-cyan { color: var(--cyan); }
-    .c-purple { color: var(--purple); }
-    .c-green { color: var(--green); }
-    .c-muted { color: var(--muted); }
+    /* Cartoon Character Styles */
+    .char {
+      position: absolute;
+      bottom: 40px;
+      width: 64px;
+      height: 96px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: bottom center;
+      image-rendering: pixelated;
+      transition: transform 0.2s;
+    }
 
-    .hit-flame {
+    /* Boy Pixel Cartoon Sprite */
+    .boy {
+      left: 80px;
+      transform: scale(1.1);
+      animation: idleBob 1.6s infinite ease-in-out;
+    }
+
+    /* SVG Character Illustration embedded for crispness */
+    .boy-svg, .girl-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Girl Pixel Cartoon Sprite */
+    .girl {
+      right: -100px;
+      transform: scale(1.1);
+      transition: right 1.8s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .girl.entered {
+      right: 120px;
+      animation: idleBob 1.5s infinite ease-in-out;
+    }
+
+    /* Cake Sprite */
+    .cake-container {
+      position: absolute;
+      bottom: 50px;
+      right: 195px;
+      width: 50px;
+      height: 65px;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.5s, transform 0.5s;
       cursor: pointer;
-      text-decoration: underline wavy var(--flame);
+    }
+    .cake-container.visible {
+      opacity: 1;
+      transform: scale(1.1);
     }
 
+    /* Animated Flame */
+    .flame {
+      position: absolute;
+      top: 0;
+      left: 20px;
+      width: 10px;
+      height: 14px;
+      background: #ff4757;
+      border-radius: 50% 50% 20% 20%;
+      box-shadow: 0 0 8px #ff6b4a;
+      animation: flicker 0.4s infinite alternate;
+      cursor: pointer;
+    }
+
+    .flame.extinguished {
+      display: none;
+    }
+
+    .smoke-puff {
+      position: absolute;
+      top: -10px;
+      left: 18px;
+      width: 14px;
+      height: 14px;
+      background: rgba(200, 200, 210, 0.8);
+      border-radius: 50%;
+      animation: smokeRise 1.2s forwards;
+    }
+
+    /* Speech Bubble */
+    .speech-bubble {
+      position: absolute;
+      top: 110px;
+      right: 70px;
+      background: #fff;
+      color: #111;
+      border: 3px solid #222;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 8px;
+      line-height: 1.5;
+      max-width: 220px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s, transform 0.5s;
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      right: 40px;
+      border-width: 10px 10px 0;
+      border-style: solid;
+      border-color: #fff transparent;
+      display: block;
+      width: 0;
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      right: 38px;
+      border-width: 12px 12px 0;
+      border-style: solid;
+      border-color: #222 transparent;
+      display: block;
+      width: 0;
+    }
+    .speech-bubble.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Letter Item */
+    .letter-item {
+      position: absolute;
+      bottom: 56px;
+      left: 180px;
+      width: 44px;
+      height: 32px;
+      background: #fff8e3;
+      border: 3px solid #222;
+      border-radius: 4px;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0);
+      transition: opacity 0.6s, transform 0.6s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .letter-item.visible {
+      opacity: 1;
+      transform: scale(1.1);
+      animation: floatLetter 2s infinite ease-in-out;
+    }
+    .letter-seal {
+      width: 10px;
+      height: 10px;
+      background: #ff3366;
+      border-radius: 50%;
+    }
+
+    /* Letter Modal */
+    .letter-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 100;
+      padding: 24px;
+      align-items: center;
+      justify-content: center;
+    }
+    .letter-overlay.open { display: flex; }
+
+    .letter-paper {
+      background: #fffdf5;
+      color: #2b231d;
+      border: 4px solid #4a3321;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+      font-size: 8px;
+      line-height: 1.8;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      transform: scale(0.9);
+      animation: paperPop 0.3s forwards;
+    }
+
+    /* Fireworks & Balloons */
+    .firework {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      animation: explode 0.8s ease-out forwards;
+    }
+
+    .balloon {
+      position: absolute;
+      width: 24px;
+      height: 32px;
+      border-radius: 50% 50% 45% 45%;
+      animation: floatUp 6s linear forwards;
+    }
+    .balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 11px;
+      width: 2px;
+      height: 12px;
+      background: rgba(255,255,255,0.4);
+    }
+
+    /* Interactive Bottom Bar */
     .controls {
+      padding: 16px;
+      background: #141624;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
+      justify-content: center;
       align-items: center;
-      min-height: 38px;
     }
 
-    button {
-      font: inherit;
-      font-size: 13px;
-      color: var(--fg);
-      background: #121722;
-      border: 1px solid #303846;
-      border-radius: 4px;
-      padding: 8px 14px;
+    .btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      background: var(--btn-bg);
+      color: #fff;
+      border: 3px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .btn:hover {
+      background: var(--btn-hover);
+      border-color: #ff85a9;
+    }
+    .btn:active {
+      transform: translateY(2px);
+    }
+    .btn.primary {
+      background: #ff4757;
+      border-color: #ff85a9;
+    }
+    .btn.primary:hover {
+      background: #ff2a3b;
     }
 
-    button:hover {
-      border-color: var(--accent);
-      background: #192030;
+    .status-text {
+      text-align: center;
+      font-size: 8px;
+      color: #8386a6;
+      padding-bottom: 12px;
     }
 
-    button:active {
-      transform: translateY(1px);
-    }
-
-    button.primary {
-      border-color: var(--accent);
-      color: #ffd6e5;
-    }
-
-    .letter-panel {
+    /* Camera Section */
+    .camera-container {
       display: none;
-      background: #090b10;
-      border: 1px solid #3a4252;
-      border-radius: 4px;
-      padding: 16px;
-      line-height: 1.55;
-      font-size: 14px;
+      position: absolute;
+      inset: 0;
+      background: #000;
+      z-index: 110;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
     }
+    .camera-container.active { display: flex; }
 
-    .letter-panel.open { display: block; }
-
-    .letter-header {
-      color: var(--accent);
-      margin-bottom: 10px;
-      white-space: pre;
-    }
-
-    .letter-body {
-      color: var(--fg);
-      white-space: pre-wrap;
-      margin-bottom: 14px;
-    }
-
-    .camera-panel {
-      display: none;
-      background: #090b10;
-      border: 1px solid #3a4252;
-      border-radius: 4px;
-      padding: 14px;
-    }
-
-    .camera-panel.open { display: block; }
-
-    .cam-stage {
+    .cam-view {
       position: relative;
       width: 100%;
       max-width: 440px;
       aspect-ratio: 4 / 3;
-      margin: 0 auto 12px;
-      background: #050608;
-      border: 1px solid #2d3543;
+      border: 4px solid var(--border);
+      border-radius: 8px;
       overflow: hidden;
+      background: #111;
     }
-
-    .cam-stage video,
-    .cam-stage img {
+    .cam-view video, .cam-view img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
-
-    .cam-stage video.mirrored {
-      transform: scaleX(-1);
-    }
-
-    .girl-overlay {
+    .cam-overlay-girl {
       position: absolute;
-      right: 10px;
-      bottom: 8px;
-      background: rgba(8, 10, 15, 0.88);
-      border: 1px solid var(--girl);
-      padding: 8px 10px;
-      white-space: pre;
-      font-size: clamp(8.5px, 1.8vw, 11px);
-      line-height: 1.15;
-      color: var(--girl);
+      bottom: 10px;
+      right: 20px;
+      width: 75px;
+      height: 110px;
       pointer-events: none;
     }
 
-    .status {
-      font-size: 12px;
-      color: var(--muted);
+    /* Animations */
+    @keyframes idleBob {
+      0%, 100% { transform: scale(1.1) translateY(0); }
+      50% { transform: scale(1.1) translateY(-3px); }
+    }
+    @keyframes flicker {
+      0% { transform: scale(1); opacity: 0.9; background: #ff4757; }
+      100% { transform: scale(1.2); opacity: 1; background: #ff9f43; }
+    }
+    @keyframes smokeRise {
+      0% { transform: translateY(0) scale(0.6); opacity: 1; }
+      100% { transform: translateY(-40px) scale(1.6); opacity: 0; }
+    }
+    @keyframes floatLetter {
+      0%, 100% { transform: scale(1.1) translateY(0); }
+      50% { transform: scale(1.1) translateY(-6px); }
+    }
+    @keyframes paperPop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes explode {
+      0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0px var(--c); }
+      100% { transform: scale(12); opacity: 0; box-shadow: 0 0 25px var(--c); }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(380px); }
+      100% { transform: translateY(-60px); }
     }
   </style>
 </head>
 <body>
-  <div class="window">
-    <div class="titlebar">
-      <div class="dots">
-        <span class="dot r"></span>
-        <span class="dot y"></span>
-        <span class="dot g"></span>
+
+  <div class="game-window">
+    <div class="top-bar">
+      <div class="window-dots">
+        <span class="window-dot r"></span>
+        <span class="window-dot y"></span>
+        <span class="window-dot g"></span>
       </div>
-      <div>bryce@birthday:~/party $ python3 belated_bday.py</div>
-      <div id="phaseLabel">boot</div>
+      <div>BRYCE_BDAY_QUEST.EXE</div>
+      <div id="questStatus">STAGE 1</div>
     </div>
 
-    <div class="screen">
-      <div class="canvas-wrap">
-        <pre id="grid" class="grid" aria-label="Terminal animation stage"></pre>
+    <div class="stage" id="stage">
+      <div class="stars"></div>
+
+      <!-- Ground / Floor -->
+      <div class="floor"></div>
+
+      <!-- Boy Cartoon Character -->
+      <div class="char boy">
+        <svg class="boy-svg" viewBox="0 0 64 96">
+          <!-- Hair -->
+          <path d="M 12 32 Q 32 6 52 32 Q 54 20 44 14 Q 32 8 20 14 Z" fill="#3b82f6"/>
+          <path d="M 16 28 Q 10 38 18 42 Q 22 26 16 28 Z" fill="#2563eb"/>
+          <!-- Head/Skin -->
+          <rect x="20" y="24" width="24" height="24" rx="4" fill="#ffd1a9"/>
+          <!-- Hair Bangs -->
+          <path d="M 16 24 Q 32 14 48 24 Q 40 20 32 24 Q 24 20 16 24" fill="#1d4ed8"/>
+          <!-- Face Details -->
+          <rect x="25" y="32" width="4" height="6" fill="#1e293b"/>
+          <rect x="35" y="32" width="4" height="6" fill="#1e293b"/>
+          <rect x="28" y="40" width="8" height="2" fill="#e11d48"/>
+          <!-- Cheeks -->
+          <circle cx="23" cy="38" r="2" fill="#f87171" opacity="0.6"/>
+          <circle cx="41" cy="38" r="2" fill="#f87171" opacity="0.6"/>
+          <!-- Body/Shirt -->
+          <rect x="18" y="48" width="28" height="24" rx="4" fill="#3b82f6"/>
+          <rect x="24" y="48" width="16" height="6" fill="#93c5fd"/>
+          <!-- Arms -->
+          <rect x="13" y="48" width="6" height="18" rx="2" fill="#3b82f6"/>
+          <circle cx="16" cy="68" r="3" fill="#ffd1a9"/>
+          <rect x="45" y="48" width="6" height="18" rx="2" fill="#3b82f6"/>
+          <circle cx="48" cy="68" r="3" fill="#ffd1a9"/>
+          <!-- Legs / Shoes -->
+          <rect x="22" y="72" width="8" height="16" fill="#1e3a8a"/>
+          <rect x="34" y="72" width="8" height="16" fill="#1e3a8a"/>
+          <rect x="20" y="86" width="11" height="6" rx="2" fill="#ffffff"/>
+          <rect x="33" y="86" width="11" height="6" rx="2" fill="#ffffff"/>
+        </svg>
       </div>
 
-      <div id="letterPanel" class="letter-panel">
-        <div class="letter-header">┌──[ envelope: to bryce  |  status: opened ]─────────────────────────┐</div>
-        <div id="letterText" class="letter-body"></div>
-        <button type="button" class="primary" onclick="closeLetter()">[ exit letter ]</button>
+      <!-- Girl Cartoon Character -->
+      <div class="char girl" id="girlChar">
+        <svg class="girl-svg" viewBox="0 0 64 96">
+          <!-- Ponytail Ribbon -->
+          <path d="M 32 10 Q 22 4 16 12 Q 22 16 32 12 Q 42 4 48 12 Q 42 16 32 12 Z" fill="#ff4a82"/>
+          <circle cx="32" cy="12" r="4" fill="#ff85a9"/>
+          <!-- Hair -->
+          <path d="M 12 30 Q 32 8 52 30 Q 56 46 48 52 Q 32 14 16 52 Z" fill="#b45309"/>
+          <!-- Head/Skin -->
+          <rect x="20" y="22" width="24" height="24" rx="4" fill="#ffe2c4"/>
+          <!-- Eyes & Mouth -->
+          <rect x="24" y="31" width="4" height="6" fill="#111827"/>
+          <rect x="36" y="31" width="4" height="6" fill="#111827"/>
+          <path d="M 28 39 Q 32 44 36 39" fill="none" stroke="#e11d48" stroke-width="2"/>
+          <!-- Rosy Cheeks -->
+          <circle cx="23" cy="37" r="2.5" fill="#f43f5e" opacity="0.7"/>
+          <circle cx="41" cy="37" r="2.5" fill="#f43f5e" opacity="0.7"/>
+          <!-- Dress/Outfit -->
+          <path d="M 16 46 L 48 46 L 52 70 L 12 70 Z" fill="#ff6b9d"/>
+          <rect x="22" y="46" width="20" height="10" fill="#fce7f3"/>
+          <!-- Arms holding cake outward -->
+          <path d="M 14 48 Q 4 56 12 60" fill="none" stroke="#ffe2c4" stroke-width="4"/>
+          <path d="M 50 48 Q 58 56 50 60" fill="none" stroke="#ffe2c4" stroke-width="4"/>
+          <!-- Legs / Shoes -->
+          <rect x="23" y="70" width="7" height="16" fill="#ffe2c4"/>
+          <rect x="34" y="70" width="7" height="16" fill="#ffe2c4"/>
+          <rect x="21" y="84" width="10" height="6" rx="2" fill="#ff4a82"/>
+          <rect x="33" y="84" width="10" height="6" rx="2" fill="#ff4a82"/>
+        </svg>
       </div>
 
-      <div id="cameraPanel" class="camera-panel">
-        <div class="status" style="margin-bottom: 8px;">┌─ photo booth: pose with her ───────────────────────────────────────┐</div>
-        <div class="cam-stage">
-          <video id="videoEl" class="mirrored" autoplay playsinline muted></video>
-          <img id="photoPreview" alt="Captured photo with character" style="display:none;" />
-          <div id="overlaySprite" class="girl-overlay"></div>
+      <!-- Birthday Cake -->
+      <div class="cake-container" id="cakeContainer" onclick="tapFlame()">
+        <div class="flame" id="flame"></div>
+        <svg viewBox="0 0 50 50" style="width:100%; height:100%;">
+          <!-- Candles -->
+          <rect x="23" y="10" width="4" height="10" fill="#38bdf8"/>
+          <rect x="15" y="12" width="3" height="8" fill="#fbbf24"/>
+          <rect x="32" y="12" width="3" height="8" fill="#a855f7"/>
+          <!-- Cake top layer -->
+          <rect x="10" y="20" width="30" height="12" rx="3" fill="#fef08a"/>
+          <path d="M 10 23 Q 15 26 20 23 Q 25 26 30 23 Q 35 26 40 23" fill="none" stroke="#f43f5e" stroke-width="3"/>
+          <!-- Cake base layer -->
+          <rect x="6" y="32" width="38" height="15" rx="3" fill="#ffb74d"/>
+          <!-- Plate -->
+          <ellipse cx="25" cy="46" rx="22" ry="4" fill="#cbd5e1"/>
+        </svg>
+      </div>
+
+      <!-- Speech Bubble -->
+      <div class="speech-bubble" id="speechBubble">
+        Happy belated birthday Bryce! 🎉🎂
+      </div>
+
+      <!-- Letter Item -->
+      <div class="letter-item" id="letterItem" onclick="openLetter()">
+        <div class="letter-seal"></div>
+      </div>
+
+      <!-- Letter Overlay -->
+      <div class="letter-overlay" id="letterOverlay">
+        <div class="letter-paper">
+          <p style="color: #ff4a82; font-weight: bold; font-size: 10px; margin-top: 0;">FROM: ME 💌</p>
+          <p id="letterText"></p>
+          <button type="button" class="btn primary" style="width: 100%; margin-top: 15px;" onclick="closeLetter()">[ CLOSE LETTER ]</button>
         </div>
-        <div class="controls">
-          <button type="button" id="snapBtn" class="primary" onclick="takePhoto()">[ snap photo ]</button>
-          <button type="button" id="retakeBtn" style="display:none;" onclick="retakePhoto()">[ retake ]</button>
-          <a id="saveLink" download="bryce-birthday-photo.png" style="display:none;">
-            <button type="button" class="primary">[ save picture ]</button>
+      </div>
+
+      <!-- Camera Overlay Container -->
+      <div class="camera-container" id="cameraContainer">
+        <div class="cam-view">
+          <video id="videoEl" autoplay playsinline muted></video>
+          <img id="photoPreview" alt="Snapshot" style="display:none;" />
+          <div class="cam-overlay-girl">
+            <svg class="girl-svg" viewBox="0 0 64 96">
+              <!-- Mini Girl Overlay -->
+              <path d="M 32 10 Q 22 4 16 12 Q 22 16 32 12 Q 42 4 48 12 Q 42 16 32 12 Z" fill="#ff4a82"/>
+              <circle cx="32" cy="12" r="4" fill="#ff85a9"/>
+              <path d="M 12 30 Q 32 8 52 30 Q 56 46 48 52 Q 32 14 16 52 Z" fill="#b45309"/>
+              <rect x="20" y="22" width="24" height="24" rx="4" fill="#ffe2c4"/>
+              <rect x="24" y="31" width="4" height="6" fill="#111827"/>
+              <rect x="36" y="31" width="4" height="6" fill="#111827"/>
+              <path d="M 28 39 Q 32 44 36 39" fill="none" stroke="#e11d48" stroke-width="2"/>
+              <circle cx="23" cy="37" r="2.5" fill="#f43f5e" opacity="0.7"/>
+              <circle cx="41" cy="37" r="2.5" fill="#f43f5e" opacity="0.7"/>
+              <path d="M 16 46 L 48 46 L 52 70 L 12 70 Z" fill="#ff6b9d"/>
+              <rect x="22" y="46" width="20" height="10" fill="#fce7f3"/>
+              <path d="M 14 48 Q 4 56 12 60" fill="none" stroke="#ffe2c4" stroke-width="4"/>
+              <path d="M 50 48 Q 58 56 50 60" fill="none" stroke="#ffe2c4" stroke-width="4"/>
+              <rect x="23" y="70" width="7" height="16" fill="#ffe2c4"/>
+              <rect x="34" y="70" width="7" height="16" fill="#ffe2c4"/>
+              <rect x="21" y="84" width="10" height="6" rx="2" fill="#ff4a82"/>
+              <rect x="33" y="84" width="10" height="6" rx="2" fill="#ff4a82"/>
+            </svg>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px; width:100%; justify-content:center;">
+          <button type="button" id="snapBtn" class="btn primary" onclick="takePhoto()">[ SNAP! ]</button>
+          <button type="button" id="retakeBtn" class="btn" style="display:none;" onclick="retakePhoto()">[ RETAKE ]</button>
+          <a id="saveLink" download="bryce-and-me.png" style="display:none;">
+            <button type="button" class="btn primary">[ SAVE PHOTO ]</button>
           </a>
-          <button type="button" onclick="switchCamera()">[ flip cam ]</button>
-          <button type="button" onclick="stopCamera()">[ close cam ]</button>
+          <button type="button" class="btn" onclick="closeCamera()">[ EXIT ]</button>
         </div>
-        <div id="camStatus" class="status" style="margin-top: 8px;"></div>
       </div>
 
-      <div id="controls" class="controls"></div>
-      <div id="hint" class="status"></div>
     </div>
+
+    <div class="status-text" id="statusHint">Waiting for a friend to arrive...</div>
+    <div class="controls" id="controls"></div>
   </div>
 
   <canvas id="captureCanvas" style="display:none;"></canvas>
 
   <script>
-    // === CUSTOMIZE YOUR LETTER MESSAGE HERE ===
-    const BIRTHDAY_MESSAGE = `Hey Bryce,
+    const BIRTHDAY_MESSAGE = `Hey Bryce!
 
-Happy belated birthday!! I'm so glad you're around and hope this year brings you good days, lots of laughs, and everything you've been hoping for.
+Happy belated birthday!! I'm so glad you're in my life and hope this year brings you everything you've been wishing for, lots of good laughs, and great moments.
 
-— with love`;
+— with love ♥`;
 
     document.getElementById("letterText").textContent = BIRTHDAY_MESSAGE;
 
-    // Larger 76x26 terminal canvas
-    const COLS = 76;
-    const ROWS = 26;
+    let step = 0;
+    const stage = document.getElementById("stage");
+    const girl = document.getElementById("girlChar");
+    const cake = document.getElementById("cakeContainer");
+    const flame = document.getElementById("flame");
+    const speech = document.getElementById("speechBubble");
+    const letter = document.getElementById("letterItem");
+    const controls = document.getElementById("controls");
+    const hint = document.getElementById("statusHint");
+    const statusLabel = document.getElementById("questStatus");
 
-    // Detailed sprites (with blink frames for eyes)
-    function getBoySprite(blink) {
-      const eyes = blink ? "| (-)(-) | " : "| (o)(o) | ";
-      return [
-        "    .------.    ",
-        "   /  /  /  \\   ",
-        "  /  '--'    \\  ",
-        eyes,
-        "  \\    __    /  ",
-        "   '-.____.-'   ",
-        "   .--|  |--.   ",
-        "  /   |  |   \\  ",
-        "  |   |  |   |  ",
-        "  |   '--'   |  ",
-        "  '----..----'  ",
-        "      |  |      ",
-        "      |  |      ",
-        "     /    \\     ",
-        "    /      \\    ",
-        "   (__    __)   "
-      ];
-    }
-
-    function getGirlSprite(blink) {
-      const eyes = blink ? "| (-)(-) | " : "| (o)(o) | ";
-      return [
-        "    .--------.    ",
-        "   /  .----.  \\   ",
-        "  (  /  __  \\  )  ",
-        eyes,
-        "  (  \\  --  /  )  ",
-        "   '-.`----'.-'   ",
-        "    .--|  |--.    ",
-        "   /   |  |   \\   ",
-        "  /    '--'    \\  ",
-        "  '----.  .----'  ",
-        "      /    \\      ",
-        "     /      \\     ",
-        "    /________\\    ",
-        "      |    |      ",
-        "     /      \\     ",
-        "    (__    __)    "
-      ];
-    }
-
-    const LETTER_SPRITE = [
-      "   .-----------------.   ",
-      "  / \\               / \\  ",
-      " |   \\             /   | ",
-      " |    \\           /    | ",
-      " |     '---------'     | ",
-      " |    [ open me ]      | ",
-      " '---------------------' "
-    ];
-
-    document.getElementById("overlaySprite").textContent =
-      getGirlSprite(false).join("\n") + "\n\n   [ bday! ]";
-
-    let state = {
-      phase: "boot", // "boot" -> "alone" -> "girl_entering" -> "wish_lit" -> "flame_out" -> "party" -> "letter_ready" -> "letter_open" -> "ask_photo" -> "photo_mode"
-      girlX: COLS,
-      tick: 0,
-      flameLit: true,
-      partyStarted: false,
-      hasLetter: false,
-      fireworks: [],
-      balloons: [],
-      smoke: [],
-      stars: [
-        { x: 5, y: 2, ch: ".", cls: "c-muted" },
-        { x: 18, y: 4, ch: "+", cls: "c-cyan" },
-        { x: 36, y: 1, ch: ".", cls: "c-gold" },
-        { x: 52, y: 3, ch: "*", cls: "c-girl-dim" },
-        { x: 69, y: 2, ch: ".", cls: "c-muted" },
-        { x: 13, y: 7, ch: ".", cls: "c-boy-dim" },
-        { x: 63, y: 6, ch: "+", cls: "c-purple" }
-      ]
-    };
-
-    const gridEl = document.getElementById("grid");
-    const controlsEl = document.getElementById("controls");
-    const hintEl = document.getElementById("hint");
-    const phaseLabelEl = document.getElementById("phaseLabel");
-
-    function escapeHtml(ch) {
-      return ch
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function createEmptyGrid() {
-      const cells = [];
-      for (let r = 0; r < ROWS; r++) {
-        const row = [];
-        for (let c = 0; c < COLS; c++) {
-          row.push({ ch: " ", cls: "" });
-        }
-        cells.push(row);
-      }
-      return cells;
-    }
-
-    function drawText(cells, x, y, text, cls = "") {
-      for (let i = 0; i < text.length; i++) {
-        const cx = x + i;
-        if (y >= 0 && y < ROWS && cx >= 0 && cx < COLS && text[i] !== " ") {
-          cells[y][cx] = { ch: text[i], cls };
-        }
-      }
-    }
-
-    function drawSprite(cells, x, y, lines, cls = "") {
-      for (let r = 0; r < lines.length; r++) {
-        drawText(cells, x, y + r, lines[r], cls);
-      }
-    }
-
-    function drawBox(cells, x, y, w, h, cls = "c-box") {
-      if (w < 2 || h < 2) return;
-      drawText(cells, x, y, "┌" + "─".repeat(w - 2) + "┐", cls);
-      for (let r = 1; r < h - 1; r++) {
-        drawText(cells, x, y + r, "│" + " ".repeat(w - 2) + "│", cls);
-      }
-      drawText(cells, x, y + h - 1, "└" + "─".repeat(w - 2) + "┘", cls);
-    }
-
-    function spawnFirework() {
-      const colors = ["c-flame", "c-gold", "c-cyan", "c-girl", "c-boy", "c-purple", "c-green"];
-      const cx = 12 + Math.floor(Math.random() * (COLS - 24));
-      const cy = 2 + Math.floor(Math.random() * 6);
-      const cls = colors[Math.floor(Math.random() * colors.length)];
-      const chars = ["*", "+", ".", "x", "o", ":", "#"];
-      const offsets = [
-        [0, 0],
-        [-1, 0], [1, 0], [0, -1], [0, 1],
-        [-1, -1], [1, -1], [-1, 1], [1, 1],
-        [-2, 0], [2, 0], [0, -2], [0, 2],
-        [-2, -1], [2, -1], [-2, 1], [2, 1],
-        [-3, 0], [3, 0]
-      ];
-      state.fireworks.push({
-        cx, cy, cls,
-        age: 0,
-        maxAge: 9,
-        points: offsets.map(([dx, dy]) => ({
-          dx, dy,
-          ch: chars[Math.floor(Math.random() * chars.length)]
-        }))
-      });
-    }
-
-    function spawnBalloon() {
-      const colors = ["c-girl", "c-cyan", "c-gold", "c-boy", "c-flame", "c-purple"];
-      state.balloons.push({
-        x: 3 + Math.floor(Math.random() * (COLS - 11)),
-        y: ROWS - 4,
-        cls: colors[Math.floor(Math.random() * colors.length)],
-        wobble: Math.random() * Math.PI * 2
-      });
-    }
-
-    function spawnSmoke(x, y) {
-      state.smoke.push({
-        x, y,
-        age: 0,
-        maxAge: 12,
-        wobble: Math.random() * Math.PI * 2
-      });
-    }
-
-    function updateSimulation() {
-      state.tick++;
-
-      if (state.phase === "boot") {
-        if (state.tick >= 16) {
-          state.phase = "alone";
-          state.tick = 0;
-        }
-      } else if (state.phase === "alone") {
-        if (state.tick >= 16) {
-          state.phase = "girl_entering";
-        }
-      } else if (state.phase === "girl_entering") {
-        const targetX = 32;
-        if (state.girlX > targetX) {
-          state.girlX -= 1;
-        } else {
-          state.phase = "wish_lit";
-          renderControls();
-        }
-      }
-
-      // Curling smoke after candle is blown out
-      if (!state.flameLit && state.tick % 4 === 0 && state.smoke.length < 8) {
-        const cakeX = state.girlX + 18;
-        const cakeY = ROWS - 8;
-        spawnSmoke(cakeX + 6, cakeY - 4);
-      }
-      state.smoke.forEach(s => {
-        s.y -= 0.35;
-        s.wobble += 0.45;
-        s.age++;
-      });
-      state.smoke = state.smoke.filter(s => s.age < s.maxAge && s.y > 0);
-
-      if (state.partyStarted) {
-        if (state.tick % 7 === 0) spawnFirework();
-        if (state.tick % 9 === 0 && state.balloons.length < 10) spawnBalloon();
-
-        state.fireworks.forEach(fw => fw.age++);
-        state.fireworks = state.fireworks.filter(fw => fw.age < fw.maxAge);
-
-        state.balloons.forEach(b => {
-          b.y -= 0.44;
-          b.wobble += 0.32;
-        });
-        state.balloons = state.balloons.filter(b => b.y > -5);
-      }
-    }
-
-    function renderGrid() {
-      const cells = createEmptyGrid();
-
-      // Subtle terminal outer frame corners & floor
-      drawText(cells, 0, 0, "┌", "c-muted");
-      drawText(cells, COLS - 1, 0, "┐", "c-muted");
-      drawText(cells, 0, ROWS - 2, "└" + "═".repeat(COLS - 2) + "┘", "c-muted");
-      drawText(cells, 2, ROWS - 1, "canvas: 76x26 | scene: belated_birthday_bryce", "c-muted");
-
-      // Twinkling background stars
-      for (const st of state.stars) {
-        const blinkChar = (state.tick + st.x) % 12 === 0 ? " " : st.ch;
-        drawText(cells, st.x, st.y, blinkChar, st.cls);
-      }
-
-      // Boot / code preview phase (mimics video's code-to-runtime feel)
-      if (state.phase === "boot") {
-        const lines = [
-          "$ cat delivery.py",
-          "class TerminalCanvas:",
-          "    def __init__(self, w=76, h=26): self.grid = ...",
-          "    def draw_sprite(self, x, y, sprite, color): ...",
-          "",
-          "$ python3 belated_bday.py --for Bryce"
-        ];
-        const visibleLines = Math.min(lines.length, 1 + Math.floor(state.tick / 3));
-        drawBox(cells, 8, 5, 60, 10, "c-box");
-        for (let i = 0; i < visibleLines; i++) {
-          const cls = lines[i].startsWith("$") ? "c-green" : "c-cyan";
-          drawText(cells, 11, 7 + i, lines[i], cls);
-        }
-        renderHtmlFromCells(cells, -1, -1);
-        phaseLabelEl.textContent = "boot";
-        return;
-      }
-
-      // Multi-line balloons
-      for (const b of state.balloons) {
-        const bx = Math.round(b.x + Math.sin(b.wobble) * 1.6);
-        const by = Math.round(b.y);
-        drawText(cells, bx, by,     " .---. ", b.cls);
-        drawText(cells, bx, by + 1, "(  *  )", b.cls);
-        drawText(cells, bx, by + 2, " '---' ", b.cls);
-        drawText(cells, bx + 3, by + 3, "/", "c-muted");
-        drawText(cells, bx + 2, by + 4, "\\", "c-muted");
-      }
-
-      // Multi-ring fireworks
-      for (const fw of state.fireworks) {
-        const scale = fw.age < 3 ? 1 : 2;
-        for (const p of fw.points) {
-          drawText(
-            cells,
-            fw.cx + p.dx * scale,
-            fw.cy + Math.round(p.dy * scale * 0.72),
-            p.ch,
-            fw.cls
-          );
-        }
-      }
-
-      // Smoke puffs when flame is blown out
-      for (const s of state.smoke) {
-        const sx = Math.round(s.x + Math.sin(s.wobble) * 1.2);
-        const sy = Math.round(s.y);
-        const ch = s.age % 2 === 0 ? "~" : ".";
-        drawText(cells, sx, sy, ch, "c-smoke");
-      }
-
-      // Blinking timing
-      const blink = state.tick % 28 === 0 || state.tick % 28 === 1;
-
-      // Boy standing alone on the left
-      const boyX = 8;
-      const boyY = ROWS - 2 - getBoySprite(false).length;
-      drawSprite(cells, boyX, boyY, getBoySprite(blink), "c-boy");
-
-      // Girl walking in with multi-tier birthday cake
-      const girlY = ROWS - 2 - getGirlSprite(false).length;
-      const cakeX = state.girlX + 18;
-      const cakeY = ROWS - 8;
-      const flameRow = cakeY - 3;
-      const flameCol = cakeX + 6;
-
-      if (state.phase !== "alone") {
-        drawSprite(cells, state.girlX, girlY, getGirlSprite(blink), "c-girl");
-
-        const flameChar = state.flameLit
-          ? (state.tick % 4 < 2 ? "^" : "*")
-          : "x";
-        const flameCls = state.flameLit ? "c-flame" : "c-smoke";
-
-        drawText(cells, flameCol, flameRow, flameChar, flameCls);
-        drawText(cells, cakeX + 6, cakeY - 2, "|", "c-frost");
-        drawText(cells, cakeX + 3, cakeY - 1, ".-----------.", "c-frost");
-        drawText(cells, cakeX + 2, cakeY,     "|  ~ ~ ~ ~  |", "c-cake");
-        drawText(cells, cakeX + 1, cakeY + 1, "+-------------+", "c-frost");
-        drawText(cells, cakeX + 1, cakeY + 2, "|   bday!     |", "c-cake");
-        drawText(cells, cakeX,     cakeY + 3, "=================", "c-muted");
-      }
-
-      // Speech bubble
-      if (["wish_lit", "flame_out", "party", "letter_ready", "ask_photo"].includes(state.phase)) {
-        let msg = "happy belated birthday Bryce!";
-        if (state.phase === "flame_out") msg = "flame out! hit party time!";
-        if (state.phase === "party") msg = "WOO! here's a letter for you~";
-        if (state.phase === "letter_ready") msg = "tap the letter to read it!";
-        if (state.phase === "ask_photo") msg = "wanna take a photo together?";
-
-        const boxW = Math.min(COLS - 6, msg.length + 4);
-        const boxX = Math.max(3, Math.min(COLS - boxW - 3, state.girlX - 8));
-        drawBox(cells, boxX, 1, boxW, 3, "c-box");
-        drawText(cells, boxX + 2, 2, msg.slice(0, boxW - 4), "c-speech");
-      }
-
-      // Letter sprite once party begins
-      if (state.hasLetter) {
-        const letterX = Math.max(boyX + 17, state.girlX - 24);
-        const letterY = ROWS - 2 - LETTER_SPRITE.length;
-        drawSprite(cells, letterX, letterY, LETTER_SPRITE, "c-gold");
-        drawText(cells, letterX + 7, letterY - 1, "[letter]", "c-accent");
-      }
-
-      renderHtmlFromCells(cells, flameRow, flameCol);
-      phaseLabelEl.textContent = state.phase.replace("_", " ");
-    }
-
-    function renderHtmlFromCells(cells, flameRow, flameCol) {
-      let html = "";
-      for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-          const cell = cells[r][c];
-          const safe = escapeHtml(cell.ch);
-          const isFlameArea =
-            state.phase === "wish_lit" &&
-            state.flameLit &&
-            r === flameRow &&
-            Math.abs(c - flameCol) <= 1;
-
-          if (cell.cls || isFlameArea) {
-            const extra = isFlameArea ? " hit-flame" : "";
-            const clickAttr = isFlameArea ? ` onclick="blowFlame()"` : "";
-            html += `<span class="${cell.cls}${extra}"${clickAttr}>${safe}</span>`;
-          } else {
-            html += safe;
-          }
-        }
-        if (r < ROWS - 1) html += "\n";
-      }
-      gridEl.innerHTML = html;
-    }
+    // Phase 1: Girl walks in
+    setTimeout(() => {
+      girl.classList.add("entered");
+      statusLabel.textContent = "STAGE 1: ARRIVAL";
+      setTimeout(() => {
+        cake.classList.add("visible");
+        speech.classList.add("visible");
+        renderControls();
+      }, 1800);
+    }, 1200);
 
     function renderControls() {
-      controlsEl.innerHTML = "";
-      hintEl.textContent = "";
-
-      if (["boot", "alone", "girl_entering"].includes(state.phase)) {
-        hintEl.textContent = "running belated_bday.py...";
-        return;
-      }
-
-      if (state.phase === "wish_lit") {
+      controls.innerHTML = "";
+      if (step === 0) {
+        hint.textContent = "Tap the candle flame to blow it out!";
         const btn = document.createElement("button");
-        btn.className = "primary";
-        btn.textContent = "[ tap / blow out flame ]";
-        btn.onclick = blowFlame;
-        controlsEl.appendChild(btn);
-        hintEl.textContent = "tip: tap the flame on the cake or press the button.";
-        return;
-      }
-
-      if (state.phase === "flame_out") {
+        btn.className = "btn primary";
+        btn.textContent = "[ TAP CANDLE ]";
+        btn.onclick = tapFlame;
+        controls.appendChild(btn);
+      } else if (step === 1) {
+        hint.textContent = "The candle is out! Time to celebrate!";
         const btn = document.createElement("button");
-        btn.className = "primary";
-        btn.textContent = "[ party time ]";
+        btn.className = "btn primary";
+        btn.textContent = "🎉 [ PARTY TIME! ] 🎉";
         btn.onclick = startParty;
-        controlsEl.appendChild(btn);
-        return;
-      }
-
-      if (state.phase === "party" || state.phase === "letter_ready") {
+        controls.appendChild(btn);
+      } else if (step === 2) {
+        hint.textContent = "She has a birthday letter for you!";
         const btn = document.createElement("button");
-        btn.className = "primary";
-        btn.textContent = "[ open letter ]";
+        btn.className = "btn primary";
+        btn.textContent = "✉ [ OPEN LETTER ]";
         btn.onclick = openLetter;
-        controlsEl.appendChild(btn);
-        hintEl.textContent = "she handed over a letter—tap to read your message.";
-        return;
-      }
-
-      if (state.phase === "ask_photo") {
-        const yesBtn = document.createElement("button");
-        yesBtn.className = "primary";
-        yesBtn.textContent = "[ yes, take photo ]";
-        yesBtn.onclick = startPhotoBooth;
-
-        const laterBtn = document.createElement("button");
-        laterBtn.textContent = "[ maybe later ]";
-        laterBtn.onclick = () => {
-          hintEl.textContent = "no worries! tap [ yes, take photo ] whenever you're ready.";
-        };
-
-        controlsEl.appendChild(yesBtn);
-        controlsEl.appendChild(laterBtn);
+        controls.appendChild(btn);
+      } else if (step === 3) {
+        hint.textContent = "Wanna take a birthday photo together?";
+        const btnYes = document.createElement("button");
+        btnYes.className = "btn primary";
+        btnYes.textContent = "📸 [ TAKE PHOTO ]";
+        btnYes.onclick = openCamera;
+        controls.appendChild(btnYes);
       }
     }
 
-    function blowFlame() {
-      if (!state.flameLit) return;
-      state.flameLit = false;
-      state.phase = "flame_out";
-      for (let i = 0; i < 6; i++) spawnFirework();
+    function tapFlame() {
+      if (step !== 0) return;
+      flame.classList.add("extinguished");
+      
+      const puff = document.createElement("div");
+      puff.className = "smoke-puff";
+      cake.appendChild(puff);
+      setTimeout(() => puff.remove(), 1200);
+
+      speech.textContent = "Yay! Now hit party time!";
+      step = 1;
+      statusLabel.textContent = "STAGE 2: WISH";
       renderControls();
-      renderGrid();
     }
 
     function startParty() {
-      state.partyStarted = true;
-      state.hasLetter = true;
-      state.phase = "letter_ready";
-      for (let i = 0; i < 6; i++) {
-        spawnFirework();
-        spawnBalloon();
+      step = 2;
+      statusLabel.textContent = "STAGE 3: CELEBRATE";
+      speech.textContent = "HAPPY BIRTHDAY BRYCE!! Here's a letter for you!";
+      
+      // Spawn fireworks & balloons
+      for (let i = 0; i < 8; i++) {
+        setTimeout(createFirework, i * 350);
+        setTimeout(createBalloon, i * 400);
       }
-      renderControls();
-      renderGrid();
+
+      // Show letter
+      setTimeout(() => {
+        letter.classList.add("visible");
+        renderControls();
+      }, 1000);
+    }
+
+    function createFirework() {
+      const fw = document.createElement("div");
+      fw.className = "firework";
+      fw.style.left = (30 + Math.random() * 40) + "%";
+      fw.style.top = (15 + Math.random() * 25) + "%";
+      const colors = ["#ff4757", "#ffd343", "#38bdf8", "#a855f7", "#22c55e", "#ff85a9"];
+      fw.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+      stage.appendChild(fw);
+      setTimeout(() => fw.remove(), 800);
+    }
+
+    function createBalloon() {
+      const b = document.createElement("div");
+      b.className = "balloon";
+      b.style.left = (15 + Math.random() * 70) + "%";
+      const colors = ["#ff6b9d", "#38bdf8", "#ffd343", "#a855f7", "#22c55e"];
+      b.style.background = colors[Math.floor(Math.random() * colors.length)];
+      stage.appendChild(b);
+      setTimeout(() => b.remove(), 6000);
     }
 
     function openLetter() {
-      state.phase = "letter_open";
-      controlsEl.innerHTML = "";
-      hintEl.textContent = "";
-      document.getElementById("letterPanel").classList.add("open");
-      phaseLabelEl.textContent = "reading letter";
+      document.getElementById("letterOverlay").classList.add("open");
     }
 
     function closeLetter() {
-      document.getElementById("letterPanel").classList.remove("open");
-      state.phase = "ask_photo";
+      document.getElementById("letterOverlay").classList.remove("open");
+      step = 3;
+      statusLabel.textContent = "STAGE 4: KEEPSAKE";
+      speech.textContent = "Let's snap a birthday photo together!";
       renderControls();
-      renderGrid();
     }
 
-    // === CAMERA & PHOTO BOOTH ===
-    let currentStream = null;
-    let facingMode = "user";
+    // Camera Features
+    let stream = null;
 
-    async function startPhotoBooth() {
-      state.phase = "photo_mode";
-      controlsEl.innerHTML = "";
-      hintEl.textContent = "";
-      document.getElementById("cameraPanel").classList.add("open");
-      phaseLabelEl.textContent = "camera";
-      await openCameraStream();
-    }
-
-    async function openCameraStream() {
-      const camStatus = document.getElementById("camStatus");
-      const videoEl = document.getElementById("videoEl");
-      const previewEl = document.getElementById("photoPreview");
-
-      previewEl.style.display = "none";
-      videoEl.style.display = "block";
-      document.getElementById("snapBtn").style.display = "inline-block";
-      document.getElementById("retakeBtn").style.display = "none";
-      document.getElementById("saveLink").style.display = "none";
-
-      if (currentStream) {
-        currentStream.getTracks().forEach(t => t.stop());
-      }
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        camStatus.textContent = "Camera API unavailable here. Open on an https:// link in Safari or Chrome.";
-        return;
-      }
-
+    async function openCamera() {
+      document.getElementById("cameraContainer").classList.add("active");
+      const video = document.getElementById("videoEl");
       try {
-        camStatus.textContent = "Requesting camera access...";
-        currentStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode },
-          audio: false
-        });
-        videoEl.srcObject = currentStream;
-        videoEl.classList.toggle("mirrored", facingMode === "user");
-        camStatus.textContent = "Camera live! Tap [ snap photo ] when ready.";
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = stream;
       } catch (err) {
-        camStatus.textContent = "Camera permission denied or unavailable (" + err.message + ").";
+        alert("Camera access needed for the photo booth!");
       }
-    }
-
-    async function switchCamera() {
-      facingMode = facingMode === "user" ? "environment" : "user";
-      await openCameraStream();
     }
 
     function takePhoto() {
-      const videoEl = document.getElementById("videoEl");
-      const previewEl = document.getElementById("photoPreview");
+      const video = document.getElementById("videoEl");
+      const preview = document.getElementById("photoPreview");
       const canvas = document.getElementById("captureCanvas");
-      const camStatus = document.getElementById("camStatus");
+      const ctx = canvas.getContext("2d");
 
-      const w = videoEl.videoWidth || 640;
-      const h = videoEl.videoHeight || 480;
+      const w = video.videoWidth || 640;
+      const h = video.videoHeight || 480;
       canvas.width = w;
       canvas.height = h;
 
-      const ctx = canvas.getContext("2d");
       ctx.save();
-      if (facingMode === "user") {
-        ctx.translate(w, 0);
-        ctx.scale(-1, 1);
-      }
-      ctx.drawImage(videoEl, 0, 0, w, h);
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, w, h);
       ctx.restore();
 
-      const cardW = Math.round(w * 0.32);
-      const cardH = Math.round(h * 0.48);
-      const cardX = w - cardW - Math.round(w * 0.04);
-      const cardY = h - cardH - Math.round(h * 0.04);
+      // Overlay the cartoon girl character into the photo corner
+      const girlW = Math.round(w * 0.22);
+      const girlH = Math.round(h * 0.42);
+      const girlX = w - girlW - 20;
+      const girlY = h - girlH - 20;
 
-      ctx.fillStyle = "rgba(8, 10, 15, 0.9)";
-      ctx.fillRect(cardX, cardY, cardW, cardH);
-      ctx.strokeStyle = "#ff9ec4";
-      ctx.lineWidth = Math.max(2, Math.round(w * 0.004));
-      ctx.strokeRect(cardX, cardY, cardW, cardH);
+      // Draw cartoon girl silhouette/card
+      ctx.fillStyle = "rgba(19, 20, 32, 0.85)";
+      ctx.strokeStyle = "#ff6b9d";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(girlX, girlY, girlW, girlH, 12);
+      ctx.fill();
+      ctx.stroke();
 
-      const fontSize = Math.max(9, Math.round(h * 0.022));
-      ctx.font = `bold ${fontSize}px ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = "#ff9ec4";
+      ctx.fillStyle = "#ff6b9d";
+      ctx.font = "bold 16px 'Press Start 2P', monospace";
       ctx.textAlign = "center";
+      ctx.fillText("BDAY!", girlX + girlW / 2, girlY + 32);
 
-      const lines = [...getGirlSprite(false), "", "[ bday! ]"];
-      const lineStep = fontSize * 1.18;
-      const startY = cardY + (cardH - lines.length * lineStep) / 2 + fontSize * 0.8;
-      lines.forEach((line, idx) => {
-        ctx.fillText(line, cardX + cardW / 2, startY + idx * lineStep);
-      });
+      // Render cartoon face inside card
+      ctx.fillStyle = "#ffe2c4";
+      ctx.beginPath();
+      ctx.arc(girlX + girlW / 2, girlY + girlH * 0.38, girlW * 0.25, 0, Math.PI * 2);
+      ctx.fill();
 
-      const dataUrl = canvas.toDataURL("image/png");
-      previewEl.src = dataUrl;
-      previewEl.style.display = "block";
-      videoEl.style.display = "none";
+      // Hair
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath();
+      ctx.arc(girlX + girlW / 2, girlY + girlH * 0.32, girlW * 0.28, Math.PI, Math.PI * 2);
+      ctx.fill();
 
-      const saveLink = document.getElementById("saveLink");
-      saveLink.href = dataUrl;
-      saveLink.style.display = "inline-block";
+      preview.src = canvas.toDataURL("image/png");
+      preview.style.display = "block";
+      video.style.display = "none";
+
       document.getElementById("snapBtn").style.display = "none";
       document.getElementById("retakeBtn").style.display = "inline-block";
-      camStatus.textContent = "Photo captured! Tap [ save picture ] to download.";
+      const saveLink = document.getElementById("saveLink");
+      saveLink.href = preview.src;
+      saveLink.style.display = "inline-block";
     }
 
     function retakePhoto() {
-      openCameraStream();
+      document.getElementById("photoPreview").style.display = "none";
+      document.getElementById("videoEl").style.display = "block";
+      document.getElementById("snapBtn").style.display = "inline-block";
+      document.getElementById("retakeBtn").style.display = "none";
+      document.getElementById("saveLink").style.display = "none";
     }
 
-    function stopCamera() {
-      if (currentStream) {
-        currentStream.getTracks().forEach(t => t.stop());
-        currentStream = null;
+    function closeCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
       }
-      document.getElementById("cameraPanel").classList.remove("open");
-      state.phase = "ask_photo";
-      renderControls();
-      renderGrid();
+      document.getElementById("cameraContainer").classList.remove("active");
     }
-
-    renderControls();
-    setInterval(() => {
-      updateSimulation();
-      renderGrid();
-    }, 105);
   </script>
 </body>
 </html>

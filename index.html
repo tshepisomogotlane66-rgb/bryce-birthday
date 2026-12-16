@@ -3,226 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>belated bday bryce</title>
+  <title>BRYCE_BDAY.EXE</title>
   <style>
+    :root {
+      --bg: #050508;
+      --panel: #0e1017;
+      --border: #2a2f42;
+      --text: #f3f4f8;
+      --muted: #7c8298;
+      --pink: #ff6b9d;
+    }
+
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: #101116;
-      color: #f0eee9;
-      font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", ui-rounded, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 12px;
     }
 
-    .box {
+    .cabinet {
       width: 100%;
-      max-width: 700px;
-      background: #191b22;
-      border: 2.5px solid #383c4a;
-      border-radius: 10px;
+      max-width: 740px;
+      background: var(--panel);
+      border: 3px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
       overflow: hidden;
     }
 
-    .bar {
-      padding: 8px 14px;
-      background: #13151b;
-      border-bottom: 2px solid #2c303d;
-      font-size: 13px;
-      color: #a4a9ba;
+    .header {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: #090a0f;
+      border-bottom: 2px solid var(--border);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
 
-    .scene {
+    .screen-box {
       position: relative;
       width: 100%;
-      height: 370px;
-      background: #171923;
+      aspect-ratio: 16 / 10;
+      background: #07080d;
       overflow: hidden;
     }
 
-    .floor {
-      position: absolute;
-      left: -10px;
-      right: -10px;
-      bottom: 54px;
-      height: 3px;
-      background: #4e5366;
-      transform: rotate(-0.4deg);
-    }
-
-    .person {
-      position: absolute;
-      bottom: 42px;
-      width: 112px;
-      height: 154px;
-      pointer-events: none;
-    }
-
-    .boy {
-      left: 64px;
-      animation: jankyBob 1.9s steps(3, end) infinite;
-    }
-
-    .girl {
-      right: -150px;
-      transition: right 1.4s ease-out;
-    }
-
-    .girl.in {
-      right: 112px;
-      animation: jankyBob 1.7s steps(3, end) infinite;
-    }
-
-    .cake {
-      position: absolute;
-      bottom: 50px;
-      right: 196px;
-      width: 74px;
-      height: 82px;
-      opacity: 0;
-      transition: opacity 0.35s ease;
+    canvas#pixelStage {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
       cursor: pointer;
     }
 
-    .cake.show {
-      opacity: 1;
-    }
-
-    .flame-group {
-      transform-origin: 37px 22px;
-      animation: roughFlicker 0.25s steps(2, end) infinite;
-    }
-
-    .flame-group.blown {
-      display: none;
-    }
-
-    .puff {
-      position: absolute;
-      top: 4px;
-      left: 32px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid #d5d8e3;
-      background: rgba(210, 214, 224, 0.5);
-      animation: puffAway 0.9s steps(5, end) forwards;
-    }
-
-    .bubble {
-      position: absolute;
-      top: 30px;
-      right: 42px;
-      background: #faf6eb;
-      color: #231f20;
-      border: 2.5px solid #231f20;
-      border-radius: 12px 15px 11px 14px;
-      padding: 10px 14px;
-      font-size: 14px;
-      max-width: 260px;
-      opacity: 0;
-      transform: rotate(-1deg);
-      transition: opacity 0.25s ease;
-      z-index: 10;
-    }
-
-    .bubble.show {
-      opacity: 1;
-    }
-
-    .letter-icon {
-      position: absolute;
-      bottom: 62px;
-      left: 196px;
-      width: 68px;
-      height: 48px;
-      cursor: pointer;
-      opacity: 0;
-      transform: rotate(2deg);
-      transition: opacity 0.3s ease;
-      z-index: 12;
-    }
-
-    .letter-icon.show {
-      opacity: 1;
-      animation: letterWiggle 1.4s steps(2, end) infinite;
-    }
-
-    .fx {
+    .scanlines {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      overflow: hidden;
-      z-index: 8;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+      z-index: 5;
     }
 
-    .balloon {
-      position: absolute;
-      bottom: -70px;
-      width: 34px;
-      height: 52px;
-      animation: goUp 4.8s linear forwards;
-    }
-
-    .dot-boom {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      animation: boomOut 0.7s steps(4, end) forwards;
-    }
-
-    .overlay {
+    .letter-modal {
       display: none;
       position: absolute;
       inset: 0;
-      background: rgba(10, 11, 16, 0.82);
+      background: rgba(5, 6, 10, 0.86);
+      z-index: 20;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 30;
     }
 
-    .overlay.open {
+    .letter-modal.open {
       display: flex;
     }
 
-    .paper {
+    .letter-box {
       width: 100%;
-      max-width: 420px;
-      background: #fbf7ed;
-      color: #231f20;
-      border: 2.5px solid #231f20;
-      border-radius: 10px 13px 9px 12px;
+      max-width: 430px;
+      background: #141722;
+      color: #f4f5fa;
+      border: 3px solid var(--pink);
+      box-shadow: 6px 6px 0 #050608;
       padding: 18px;
-      transform: rotate(-0.6deg);
     }
 
-    .paper h3 {
-      margin: 0 0 10px;
-      font-size: 15px;
-      color: #c94b76;
+    .letter-top {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--pink);
+      margin-bottom: 10px;
+      letter-spacing: 0.05em;
     }
 
-    .paper p {
+    .letter-msg {
       margin: 0 0 16px;
       white-space: pre-wrap;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    .cam-box {
+    .cam-modal {
       display: none;
       position: absolute;
       inset: 0;
-      background: #11131a;
-      z-index: 40;
+      background: #08090e;
+      z-index: 30;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -230,60 +134,61 @@
       gap: 8px;
     }
 
-    .cam-box.open {
+    .cam-modal.open {
       display: flex;
     }
 
-    .cam-view {
+    .cam-frame {
       position: relative;
       width: 100%;
-      max-width: 400px;
+      max-width: 390px;
       aspect-ratio: 4 / 3;
-      border: 2.5px solid #454a5c;
-      border-radius: 10px;
+      border: 3px solid var(--border);
+      background: #040507;
       overflow: hidden;
-      background: #090a0e;
     }
 
-    .cam-view video,
-    .cam-view img {
+    .cam-frame video,
+    .cam-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .cam-view video.flip {
+    .cam-frame video.mirrored {
       transform: scaleX(-1);
     }
 
-    .cam-girl-sticker {
+    .cam-girl-canvas {
       position: absolute;
       right: 8px;
-      bottom: 4px;
-      width: 90px;
-      height: 124px;
+      bottom: 6px;
+      width: 78px;
+      height: 114px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
       pointer-events: none;
     }
 
-    .footer {
-      padding: 14px 16px 18px;
-      background: #13151b;
-      border-top: 2px solid #2c303d;
+    .controls-bar {
+      padding: 12px 16px 16px;
+      background: #090a0f;
+      border-top: 2px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
     }
 
-    .note {
-      font-size: 13px;
-      color: #9fa5b8;
-      min-height: 18px;
+    .prompt-txt {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 16px;
       text-align: center;
     }
 
-    .btns {
+    .btn-group {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -292,467 +197,609 @@
 
     button {
       font: inherit;
-      font-size: 14px;
-      color: #f0eee9;
-      background: #232736;
-      border: 2px solid #484e63;
-      border-radius: 8px;
-      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--text);
+      background: #171a26;
+      border: 2px solid #353c54;
+      border-radius: 3px;
+      padding: 8px 14px;
       cursor: pointer;
     }
 
     button:hover {
-      border-color: #ff85ad;
+      border-color: var(--pink);
+      background: #1f2436;
     }
 
-    button.main {
-      background: #e56b96;
-      border-color: #231f20;
-      color: #191316;
-      font-weight: bold;
+    button.primary {
+      background: var(--pink);
+      border-color: #ffd1e1;
+      color: #12090d;
     }
 
-    @keyframes jankyBob {
-      0% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-3px) rotate(0.8deg); }
-      100% { transform: translateY(0) rotate(-0.6deg); }
-    }
-
-    @keyframes roughFlicker {
-      0% { transform: scale(1) rotate(-4deg); }
-      50% { transform: scale(1.1) rotate(5deg); }
-      100% { transform: scale(0.92) rotate(-2deg); }
-    }
-
-    @keyframes puffAway {
-      0% { transform: translate(0, 0); opacity: 0.9; }
-      100% { transform: translate(10px, -32px); opacity: 0; }
-    }
-
-    @keyframes letterWiggle {
-      0% { transform: rotate(2deg); }
-      50% { transform: rotate(-2deg); }
-      100% { transform: rotate(2deg); }
-    }
-
-    @keyframes goUp {
-      0% { transform: translateY(0); opacity: 0.95; }
-      100% { transform: translateY(-450px); opacity: 0; }
-    }
-
-    @keyframes boomOut {
-      0% { transform: scale(0.5); opacity: 1; }
-      100% { transform: scale(4.5); opacity: 0; }
+    button.primary:hover {
+      background: #ff87b0;
     }
   </style>
 </head>
 <body>
-  <div class="box">
-    <div class="bar">
-      <span>bryce bday thing</span>
-      <span id="stepTxt">1</span>
+  <div class="cabinet">
+    <div class="header">
+      <span>MINIGAME // BELATED_BDAY.PY</span>
+      <span id="stageCode">01_ALONE</span>
     </div>
 
-    <div class="scene" id="scene">
-      <div class="fx" id="fx"></div>
-      <div class="floor"></div>
+    <div class="screen-box">
+      <canvas id="pixelStage" width="160" height="100"></canvas>
+      <div class="scanlines"></div>
 
-      <!-- Boy standing alone -->
-      <div class="person boy">
-        <svg viewBox="0 0 112 154" width="112" height="154">
-          <g stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <!-- Messy hair -->
-            <path d="M28 52 C20 40, 26 20, 44 16 C60 12, 78 16, 86 28 C94 38, 90 54, 82 58 L32 58 Z" fill="#6b473b" />
-            <!-- Head -->
-            <path d="M33 44 C34 32, 80 32, 81 46 C81 65, 71 74, 57 74 C43 74, 33 65, 33 44 Z" fill="#ffd8c2" />
-            <!-- Eyes -->
-            <circle cx="46" cy="49" r="7" fill="#231f20" />
-            <circle cx="69" cy="49" r="7" fill="#231f20" />
-            <circle cx="44" cy="47" r="2.3" fill="#fff" stroke="none" />
-            <circle cx="67" cy="47" r="2.3" fill="#fff" stroke="none" />
-            <!-- Shirt -->
-            <path d="M35 78 L79 78 L85 116 L29 116 Z" fill="#9bc5c3" />
-            <!-- Arms -->
-            <path d="M35 82 L22 108" />
-            <path d="M79 82 L91 108" />
-            <!-- Shorts & boots -->
-            <path d="M37 116 L77 116 L78 129 L60 129 L57 122 L54 129 L36 129 Z" fill="#3b363d" />
-            <path d="M41 129 L41 143 L35 147 L48 147 L48 129" fill="#7a3b3b" />
-            <path d="M66 129 L66 143 L60 147 L73 147 L73 129" fill="#7a3b3b" />
-            <!-- Snack bag -->
-            <rect x="83" y="106" width="16" height="20" rx="3" fill="#f7ce5e" />
-            <circle cx="91" cy="116" r="4" fill="#e85d5d" stroke="none" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- Girl holding cake -->
-      <div class="person girl" id="girl">
-        <svg viewBox="0 0 112 154" width="112" height="154">
-          <g stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <!-- Hair -->
-            <path d="M30 54 C26 30, 42 16, 58 16 C75 16, 89 30, 86 56 L88 84 L28 84 Z" fill="#c27c4c" />
-            <!-- Face -->
-            <path d="M34 45 C35 33, 80 33, 81 47 C81 65, 71 74, 58 74 C45 74, 34 65, 34 45 Z" fill="#ffe0cc" />
-            <!-- Eyes & mouth -->
-            <circle cx="47" cy="49" r="6.5" fill="#231f20" />
-            <circle cx="69" cy="49" r="6.5" fill="#231f20" />
-            <circle cx="45" cy="47" r="2" fill="#fff" stroke="none" />
-            <circle cx="67" cy="47" r="2" fill="#fff" stroke="none" />
-            <path d="M53 60 Q58 64 63 60" />
-            <!-- Dress -->
-            <path d="M39 78 L77 78 L87 120 L29 120 Z" fill="#f595b6" />
-            <!-- Arms -->
-            <path d="M38 83 L18 100" />
-            <path d="M78 83 L92 102" />
-            <!-- Legs & shoes -->
-            <path d="M46 120 L46 143" />
-            <path d="M69 120 L69 143" />
-            <rect x="39" y="141" width="14" height="6" rx="3" fill="#f595b6" />
-            <rect x="62" y="141" width="14" height="6" rx="3" fill="#f595b6" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- Cake with flame -->
-      <div class="cake" id="cake" onclick="putOutFlame()">
-        <svg viewBox="0 0 74 82" width="74" height="82">
-          <g stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <rect x="33" y="25" width="8" height="15" rx="2" fill="#9cd3f5" />
-            <g class="flame-group" id="flame">
-              <path d="M37 6 C31 13, 31 21, 37 24 C43 21, 43 13, 37 6 Z" fill="#ff6b6b" />
-            </g>
-            <rect x="14" y="40" width="46" height="28" rx="6" fill="#ffd185" />
-            <path d="M14 46 Q22 51 30 46 Q37 51 44 46 Q52 51 60 46 L60 42 L14 42 Z" fill="#fff3e0" />
-            <ellipse cx="37" cy="71" rx="29" ry="4.5" fill="#e2e6ee" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- Speech bubble -->
-      <div class="bubble" id="bubble">happy belated birthday Bryce!</div>
-
-      <!-- Letter -->
-      <div class="letter-icon" id="letterIcon" onclick="openLetter()">
-        <svg viewBox="0 0 68 48" width="68" height="48">
-          <g stroke="#231f20" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
-            <rect x="4" y="4" width="60" height="40" rx="5" fill="#fff7e4" />
-            <path d="M6 6 L34 26 L62 6" />
-          </g>
-        </svg>
-      </div>
-
-      <!-- Letter popup -->
-      <div class="overlay" id="letterOverlay">
-        <div class="paper">
-          <h3>for bryce</h3>
-          <p id="msgText"></p>
-          <button type="button" class="main" onclick="closeLetter()">exit letter</button>
+      <!-- Letter reader -->
+      <div class="letter-modal" id="letterModal">
+        <div class="letter-box">
+          <div class="letter-top">[ BIRTHDAY_LETTER.TXT ]</div>
+          <p class="letter-msg" id="letterMsg"></p>
+          <button type="button" class="primary" onclick="closeLetter()">[ EXIT LETTER ]</button>
         </div>
       </div>
 
-      <!-- Camera popup -->
-      <div class="cam-box" id="camBox">
-        <div class="cam-view">
-          <video id="camVideo" class="flip" autoplay playsinline muted></video>
-          <img id="camImg" alt="Photo" style="display:none;" />
-          <div class="cam-girl-sticker">
-            <svg viewBox="0 0 112 154" width="100%" height="100%">
-              <g stroke="#231f20" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
-                <path d="M30 54 C26 30, 42 16, 58 16 C75 16, 89 30, 86 56 L88 84 L28 84 Z" fill="#c27c4c" />
-                <path d="M34 45 C35 33, 80 33, 81 47 C81 65, 71 74, 58 74 C45 74, 34 65, 34 45 Z" fill="#ffe0cc" />
-                <circle cx="47" cy="49" r="6.5" fill="#231f20" />
-                <circle cx="69" cy="49" r="6.5" fill="#231f20" />
-                <circle cx="45" cy="47" r="2" fill="#fff" stroke="none" />
-                <circle cx="67" cy="47" r="2" fill="#fff" stroke="none" />
-                <path d="M53 60 Q58 64 63 60" />
-                <path d="M39 78 L77 78 L87 120 L29 120 Z" fill="#f595b6" />
-                <path d="M46 120 L46 143" />
-                <path d="M69 120 L69 143" />
-                <rect x="39" y="141" width="14" height="6" rx="3" fill="#f595b6" />
-                <rect x="62" y="141" width="14" height="6" rx="3" fill="#f595b6" />
-              </g>
-            </svg>
-          </div>
+      <!-- Camera photo booth -->
+      <div class="cam-modal" id="camModal">
+        <div class="cam-frame">
+          <video id="camVideo" class="mirrored" autoplay playsinline muted></video>
+          <img id="camPreview" alt="Captured photo" style="display:none;" />
+          <canvas id="camOverlayGirl" class="cam-girl-canvas" width="26" height="38"></canvas>
         </div>
-        <div class="btns">
-          <button type="button" id="snapBtn" class="main" onclick="snap()">take pic</button>
-          <button type="button" id="retakeBtn" style="display:none;" onclick="retake()">retake</button>
-          <a id="saveBtn" download="bryce-photo.png" style="display:none;">
-            <button type="button" class="main">save pic</button>
+        <div class="btn-group">
+          <button type="button" id="snapBtn" class="primary" onclick="snapPhoto()">[ SNAP ]</button>
+          <button type="button" id="retakeBtn" style="display:none;" onclick="retakePhoto()">[ RETAKE ]</button>
+          <a id="saveLink" download="bryce-pixel-photo.png" style="display:none;">
+            <button type="button" class="primary">[ SAVE ]</button>
           </a>
-          <button type="button" onclick="flipCam()">flip cam</button>
-          <button type="button" onclick="closeCam()">close</button>
+          <button type="button" onclick="flipCam()">[ FLIP ]</button>
+          <button type="button" onclick="closeCam()">[ CLOSE ]</button>
         </div>
-        <div class="note" id="camNote"></div>
+        <div class="prompt-txt" id="camStatus"></div>
       </div>
     </div>
 
-    <div class="footer">
-      <div class="note" id="note"></div>
-      <div class="btns" id="btns"></div>
+    <div class="controls-bar">
+      <div class="prompt-txt" id="promptTxt"></div>
+      <div class="btn-group" id="btnGroup"></div>
     </div>
   </div>
 
-  <canvas id="canvas" style="display:none;"></canvas>
+  <canvas id="saveCanvas" style="display:none;"></canvas>
 
   <script>
-    const MY_MESSAGE = `Hey Bryce,
+    // === EDIT YOUR MESSAGE FOR BRYCE HERE ===
+    const MESSAGE_FOR_BRYCE = `Hey Bryce,
 
-Happy belated birthday!! Hope you're doing good and have a really nice year ahead.
+Happy belated birthday!! Hope you're doing well and that this year brings you lots of good moments, laughs, and everything you're wishing for.
 
 — me`;
 
-    document.getElementById("msgText").textContent = MY_MESSAGE;
+    document.getElementById("letterMsg").textContent = MESSAGE_FOR_BRYCE;
 
-    const girl = document.getElementById("girl");
-    const cake = document.getElementById("cake");
-    const flame = document.getElementById("flame");
-    const bubble = document.getElementById("bubble");
-    const letterIcon = document.getElementById("letterIcon");
-    const fx = document.getElementById("fx");
-    const stepTxt = document.getElementById("stepTxt");
-    const note = document.getElementById("note");
-    const btns = document.getElementById("btns");
+    const canvas = document.getElementById("pixelStage");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const FLOOR_Y = 82;
 
-    let phase = "alone"; // alone -> wish -> blown -> party -> photo
-    let lit = true;
+    const stageCode = document.getElementById("stageCode");
+    const promptTxt = document.getElementById("promptTxt");
+    const btnGroup = document.getElementById("btnGroup");
 
-    setTimeout(() => {
-      girl.classList.add("in");
-      stepTxt.textContent = "2";
-      setTimeout(() => {
-        cake.classList.add("show");
-        bubble.classList.add("show");
-        phase = "wish";
-        drawBtns();
-      }, 1400);
-    }, 1000);
+    function px(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
 
-    function drawBtns() {
-      btns.innerHTML = "";
-      note.textContent = "";
+    // Boy: lightskin, black hair, blue eyes
+    function drawPixelBoy(x, y, bob) {
+      const yy = y + bob;
+      // Black hair
+      px(x + 4, yy + 0, 12, 2, "#121318");
+      px(x + 2, yy + 2, 16, 4, "#1a1c24");
+      px(x + 1, yy + 4, 3, 5, "#121318");
+      px(x + 16, yy + 4, 3, 5, "#121318");
+      // Lightskin face & arms
+      px(x + 4, yy + 5, 12, 8, "#f5cba7");
+      px(x + 3, yy + 6, 1, 6, "#141013");
+      px(x + 16, yy + 6, 1, 6, "#141013");
+      px(x + 5, yy + 13, 10, 1, "#141013");
+      // Blue eyes with white shine
+      px(x + 6, yy + 7, 3, 4, "#3b82f6");
+      px(x + 11, yy + 7, 3, 4, "#3b82f6");
+      px(x + 6, yy + 7, 1, 1, "#e0f2fe");
+      px(x + 11, yy + 7, 1, 1, "#e0f2fe");
+      // Cheek tint
+      px(x + 5, yy + 11, 2, 1, "#f29b9b");
+      px(x + 13, yy + 11, 2, 1, "#f29b9b");
+      // Shirt
+      px(x + 3, yy + 14, 14, 9, "#8ec2c0");
+      px(x + 2, yy + 15, 1, 7, "#141013");
+      px(x + 17, yy + 15, 1, 7, "#141013");
+      // Arms (lightskin)
+      px(x + 1, yy + 15, 2, 6, "#f5cba7");
+      px(x + 17, yy + 15, 2, 6, "#f5cba7");
+      // Shorts & boots
+      px(x + 4, yy + 23, 12, 4, "#2f2b36");
+      px(x + 5, yy + 27, 3, 4, "#7a3838");
+      px(x + 12, yy + 27, 3, 4, "#7a3838");
+      px(x + 4, yy + 30, 4, 2, "#141013");
+      px(x + 12, yy + 30, 4, 2, "#141013");
+      // Little snack bag
+      px(x + 17, yy + 20, 5, 6, "#f7c948");
+      px(x + 19, yy + 22, 2, 2, "#e63946");
+    }
 
-      if (phase === "alone") {
-        note.textContent = "just standing there...";
-      } else if (phase === "wish") {
-        note.textContent = "tap the flame to blow it out";
+    // Girl: afro + brown skin
+    function drawPixelGirl(x, y, bob) {
+      const yy = y + bob;
+      // Big round pixel afro
+      px(x + 3, yy - 2, 14, 2, "#141013");
+      px(x + 1, yy + 0, 18, 3, "#2b1912");
+      px(x + 0, yy + 2, 20, 5, "#3b2319");
+      px(x + 0, yy + 7, 4, 4, "#2b1912");
+      px(x + 16, yy + 7, 4, 4, "#2b1912");
+      // Brown skin face
+      px(x + 4, yy + 5, 12, 8, "#8d5536");
+      px(x + 3, yy + 6, 1, 6, "#141013");
+      px(x + 16, yy + 6, 1, 6, "#141013");
+      px(x + 5, yy + 13, 10, 1, "#141013");
+      // Eyes & smile
+      px(x + 6, yy + 7, 3, 4, "#141013");
+      px(x + 11, yy + 7, 3, 4, "#141013");
+      px(x + 6, yy + 7, 1, 1, "#ffffff");
+      px(x + 11, yy + 7, 1, 1, "#ffffff");
+      px(x + 9, yy + 11, 2, 1, "#f28b9c");
+      // Pink dress
+      px(x + 4, yy + 14, 12, 9, "#ff8eb4");
+      px(x + 3, yy + 15, 1, 8, "#141013");
+      px(x + 16, yy + 15, 1, 8, "#141013");
+      // Brown skin arms
+      px(x + 1, yy + 15, 2, 5, "#8d5536");
+      px(x + 17, yy + 15, 2, 5, "#8d5536");
+      // Brown skin legs & shoes
+      px(x + 6, yy + 23, 2, 7, "#8d5536");
+      px(x + 12, yy + 23, 2, 7, "#8d5536");
+      px(x + 5, yy + 30, 4, 2, "#ff6b9d");
+      px(x + 11, yy + 30, 4, 2, "#ff6b9d");
+    }
+
+    // Camera overlay girl (afro + brown skin)
+    const camGirlCanvas = document.getElementById("camOverlayGirl");
+    const cgCtx = camGirlCanvas.getContext("2d");
+    function renderCamOverlayGirl() {
+      cgCtx.clearRect(0, 0, 26, 38);
+      cgCtx.fillStyle = "#141013";
+      cgCtx.fillRect(5, 1, 16, 2);
+      cgCtx.fillStyle = "#2b1912";
+      cgCtx.fillRect(3, 3, 20, 3);
+      cgCtx.fillStyle = "#3b2319";
+      cgCtx.fillRect(2, 6, 22, 5);
+      cgCtx.fillRect(2, 11, 4, 4);
+      cgCtx.fillRect(20, 11, 4, 4);
+      cgCtx.fillStyle = "#8d5536";
+      cgCtx.fillRect(7, 8, 12, 8);
+      cgCtx.fillStyle = "#141013";
+      cgCtx.fillRect(9, 10, 3, 4);
+      cgCtx.fillRect(14, 10, 3, 4);
+      cgCtx.fillStyle = "#ffffff";
+      cgCtx.fillRect(9, 10, 1, 1);
+      cgCtx.fillRect(14, 10, 1, 1);
+      cgCtx.fillStyle = "#ff8eb4";
+      cgCtx.fillRect(6, 17, 14, 10);
+      cgCtx.fillStyle = "#8d5536";
+      cgCtx.fillRect(9, 27, 2, 7);
+      cgCtx.fillRect(15, 27, 2, 7);
+      cgCtx.fillStyle = "#ff6b9d";
+      cgCtx.fillRect(8, 34, 4, 2);
+      cgCtx.fillRect(14, 34, 4, 2);
+    }
+    renderCamOverlayGirl();
+
+    let flameHitBox = { x: 0, y: 0, w: 0, h: 0 };
+    let letterHitBox = { x: 0, y: 0, w: 0, h: 0 };
+
+    function drawPixelCake(x, y, lit, tick) {
+      const cx = Math.round(x);
+      const cy = Math.round(y);
+      px(cx - 1, cy + 12, 16, 2, "#d8dee9");
+      px(cx + 1, cy + 5, 12, 7, "#ffbe6b");
+      px(cx + 1, cy + 5, 12, 2, "#fff1dc");
+      px(cx + 6, cy + 0, 2, 5, "#7cc4ff");
+
+      flameHitBox = { x: cx + 4, y: cy - 6, w: 6, h: 7 };
+
+      if (lit) {
+        const fOffset = tick % 4 < 2 ? 0 : -1;
+        px(cx + 5, cy - 4 + fOffset, 4, 3, "#ff4757");
+        px(cx + 6, cy - 5 + fOffset, 2, 2, "#ffd43b");
+      }
+    }
+
+    function drawPixelLetter(x, y, bob) {
+      const lx = Math.round(x);
+      const ly = Math.round(y + bob);
+      letterHitBox = { x: lx, y: ly, w: 14, h: 10 };
+      px(lx, ly, 14, 10, "#141013");
+      px(lx + 1, ly + 1, 12, 8, "#fff5db");
+      px(lx + 3, ly + 2, 2, 1, "#141013");
+      px(lx + 5, ly + 3, 2, 1, "#141013");
+      px(lx + 7, ly + 4, 2, 1, "#141013");
+      px(lx + 9, ly + 3, 2, 1, "#141013");
+      px(lx + 11, ly + 2, 1, 1, "#141013");
+      px(lx + 6, ly + 5, 2, 2, "#ff6b9d");
+    }
+
+    function drawPixelSpeech(text, x, y) {
+      const charW = 4;
+      const boxW = Math.min(W - 8, text.length * charW + 8);
+      const boxH = 10;
+      const bx = Math.max(4, Math.min(W - boxW - 4, Math.round(x)));
+      const by = Math.round(y);
+
+      px(bx, by, boxW, boxH, "#141013");
+      px(bx + 1, by + 1, boxW - 2, boxH - 2, "#f8f9fc");
+      px(bx + boxW - 10, by + boxH, 3, 2, "#141013");
+      px(bx + boxW - 9, by + boxH, 2, 1, "#f8f9fc");
+
+      ctx.fillStyle = "#141013";
+      ctx.font = "bold 6px monospace";
+      ctx.textBaseline = "top";
+      ctx.fillText(text, bx + 4, by + 2, boxW - 8);
+    }
+
+    let state = {
+      phase: "alone",
+      girlX: W + 10,
+      tick: 0,
+      flameLit: true,
+      partyOn: false,
+      showLetter: false,
+      fireworks: [],
+      balloons: [],
+      smoke: []
+    };
+
+    function spawnFirework() {
+      const palette = ["#ff6b9d", "#ffd43b", "#67e8f9", "#c4b5fd", "#86efac", "#ff5252"];
+      state.fireworks.push({
+        x: 18 + Math.floor(Math.random() * (W - 36)),
+        y: 12 + Math.floor(Math.random() * 24),
+        color: palette[Math.floor(Math.random() * palette.length)],
+        r: 1,
+        maxR: 9
+      });
+    }
+
+    function spawnBalloon() {
+      const palette = ["#ff6b9d", "#ffd43b", "#67e8f9", "#c4b5fd", "#86efac"];
+      state.balloons.push({
+        x: 8 + Math.floor(Math.random() * (W - 18)),
+        y: H + 4,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnSmoke(x, y) {
+      state.smoke.push({ x, y, age: 0, maxAge: 18 });
+    }
+
+    function update() {
+      state.tick++;
+
+      if (state.phase === "alone") {
+        if (state.tick >= 16) state.phase = "entering";
+      } else if (state.phase === "entering") {
+        const target = 82;
+        if (state.girlX > target) {
+          state.girlX -= 2;
+        } else {
+          state.girlX = target;
+          state.phase = "wish";
+          renderControls();
+        }
+      }
+
+      if (!state.flameLit && state.tick % 5 === 0) {
+        spawnSmoke(state.girlX + 24, FLOOR_Y - 18);
+      }
+      state.smoke.forEach(s => {
+        s.y -= 0.7;
+        s.x += Math.sin(s.age * 0.4) * 0.4;
+        s.age++;
+      });
+      state.smoke = state.smoke.filter(s => s.age < s.maxAge);
+
+      if (state.partyOn) {
+        if (state.tick % 10 === 0) spawnFirework();
+        if (state.tick % 14 === 0 && state.balloons.length < 7) spawnBalloon();
+
+        state.fireworks.forEach(fw => fw.r += 0.9);
+        state.fireworks = state.fireworks.filter(fw => fw.r <= fw.maxR);
+
+        state.balloons.forEach(b => {
+          b.y -= 0.95;
+          b.phase += 0.14;
+        });
+        state.balloons = state.balloons.filter(b => b.y > -16);
+      }
+    }
+
+    function render() {
+      px(0, 0, W, H, "#0a0c14");
+
+      const stars = [[14, 10], [42, 18], [76, 8], [112, 14], [142, 9], [128, 26]];
+      stars.forEach(([sx, sy], idx) => {
+        if ((state.tick + idx * 7) % 16 !== 0) {
+          px(sx, sy, 2, 2, "#2a3047");
+        }
+      });
+
+      for (const b of state.balloons) {
+        const bx = Math.round(b.x + Math.sin(b.phase) * 2);
+        const by = Math.round(b.y);
+        px(bx + 1, by, 6, 8, b.color);
+        px(bx, by + 2, 8, 4, b.color);
+        px(bx + 3, by + 8, 2, 2, b.color);
+        px(bx + 3, by + 10, 1, 5, "#5c647d");
+      }
+
+      for (const fw of state.fireworks) {
+        const r = Math.round(fw.r);
+        const cx = Math.round(fw.x);
+        const cy = Math.round(fw.y);
+        px(cx, cy, 2, 2, fw.color);
+        px(cx - r, cy, 2, 2, fw.color);
+        px(cx + r, cy, 2, 2, fw.color);
+        px(cx, cy - r, 2, 2, fw.color);
+        px(cx, cy + r, 2, 2, fw.color);
+        const d = Math.round(r * 0.7);
+        px(cx - d, cy - d, 2, 2, fw.color);
+        px(cx + d, cy - d, 2, 2, fw.color);
+        px(cx - d, cy + d, 2, 2, fw.color);
+        px(cx + d, cy + d, 2, 2, fw.color);
+      }
+
+      px(0, FLOOR_Y, W, 2, "#394059");
+      px(0, FLOOR_Y + 2, W, H - FLOOR_Y - 2, "#121520");
+
+      const bob = Math.floor(state.tick / 6) % 2 === 0 ? 0 : -1;
+
+      const boyX = 24;
+      const boyY = FLOOR_Y - 32;
+      drawPixelBoy(boyX, boyY, bob);
+
+      if (state.phase !== "alone") {
+        const girlY = FLOOR_Y - 32;
+        drawPixelGirl(state.girlX, girlY, bob);
+        drawPixelCake(state.girlX + 18, FLOOR_Y - 14, state.flameLit, state.tick);
+      }
+
+      for (const s of state.smoke) {
+        px(s.x, s.y, 3, 3, s.age % 2 === 0 ? "#8c93a8" : "#5c6278");
+      }
+
+      if (state.showLetter) {
+        drawPixelLetter(boyX + 27, FLOOR_Y - 12, bob);
+      }
+
+      if (["wish", "flame_out", "party", "ask_photo"].includes(state.phase)) {
+        let line = "happy belated birthday Bryce!";
+        if (state.phase === "flame_out") line = "flame out! hit party time!";
+        if (state.phase === "party") line = "tap the letter to read it!";
+        if (state.phase === "ask_photo") line = "wanna take a photo together?";
+        drawPixelSpeech(line, state.girlX - 28, 24);
+      }
+
+      stageCode.textContent = state.phase.toUpperCase();
+    }
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = ((e.clientX - rect.left) / rect.width) * W;
+      const cy = ((e.clientY - rect.top) / rect.height) * H;
+
+      if (
+        state.phase === "wish" &&
+        state.flameLit &&
+        cx >= flameHitBox.x - 3 &&
+        cx <= flameHitBox.x + flameHitBox.w + 3 &&
+        cy >= flameHitBox.y - 3 &&
+        cy <= flameHitBox.y + flameHitBox.h + 3
+      ) {
+        blowOutFlame();
+        return;
+      }
+
+      if (
+        state.showLetter &&
+        cx >= letterHitBox.x - 2 &&
+        cx <= letterHitBox.x + letterHitBox.w + 2 &&
+        cy >= letterHitBox.y - 2 &&
+        cy <= letterHitBox.y + letterHitBox.h + 2
+      ) {
+        openLetter();
+      }
+    });
+
+    function renderControls() {
+      btnGroup.innerHTML = "";
+      promptTxt.textContent = "";
+
+      if (state.phase === "alone" || state.phase === "entering") {
+        promptTxt.textContent = "...";
+        return;
+      }
+
+      if (state.phase === "wish") {
+        promptTxt.textContent = "tap the candle flame to put it out";
         const b = document.createElement("button");
-        b.className = "main";
-        b.textContent = "blow flame";
-        b.onclick = putOutFlame;
-        btns.appendChild(b);
-      } else if (phase === "blown") {
-        note.textContent = "flame is out";
+        b.className = "primary";
+        b.textContent = "[ BLOW FLAME ]";
+        b.onclick = blowOutFlame;
+        btnGroup.appendChild(b);
+      } else if (state.phase === "flame_out") {
+        promptTxt.textContent = "candle out!";
         const b = document.createElement("button");
-        b.className = "main";
-        b.textContent = "party time";
-        b.onclick = doParty;
-        btns.appendChild(b);
-      } else if (phase === "party") {
-        note.textContent = "tap the letter to read it";
+        b.className = "primary";
+        b.textContent = "[ PARTY TIME ]";
+        b.onclick = startParty;
+        btnGroup.appendChild(b);
+      } else if (state.phase === "party") {
+        promptTxt.textContent = "she handed over a letter";
         const b = document.createElement("button");
-        b.className = "main";
-        b.textContent = "open letter";
+        b.className = "primary";
+        b.textContent = "[ OPEN LETTER ]";
         b.onclick = openLetter;
-        btns.appendChild(b);
-      } else if (phase === "photo") {
-        note.textContent = "wanna take a photo together?";
+        btnGroup.appendChild(b);
+      } else if (state.phase === "ask_photo") {
+        promptTxt.textContent = "wanna take a photo together?";
         const b = document.createElement("button");
-        b.className = "main";
-        b.textContent = "take photo";
+        b.className = "primary";
+        b.textContent = "[ TAKE PHOTO ]";
         b.onclick = openCam;
-        btns.appendChild(b);
+        btnGroup.appendChild(b);
       }
     }
 
-    function putOutFlame() {
-      if (!lit || phase !== "wish") return;
-      lit = false;
-      flame.classList.add("blown");
-
-      const puff = document.createElement("div");
-      puff.className = "puff";
-      cake.appendChild(puff);
-      setTimeout(() => puff.remove(), 900);
-
-      bubble.textContent = "nice! press party time";
-      phase = "blown";
-      stepTxt.textContent = "3";
-      drawBtns();
+    function blowOutFlame() {
+      if (!state.flameLit || state.phase !== "wish") return;
+      state.flameLit = false;
+      state.phase = "flame_out";
+      for (let i = 0; i < 6; i++) spawnSmoke(state.girlX + 24, FLOOR_Y - 18 - i * 2);
+      renderControls();
     }
 
-    function makeBalloon() {
-      const colors = ["#f595b6", "#ffd185", "#9cd3f5", "#c9b6e4"];
-      const c = colors[Math.floor(Math.random() * colors.length)];
-      const el = document.createElement("div");
-      el.className = "balloon";
-      el.style.left = (10 + Math.random() * 80) + "%";
-      el.innerHTML = `
-        <svg viewBox="0 0 34 52" width="34" height="52">
-          <line x1="17" y1="32" x2="17" y2="51" stroke="#c8cddb" stroke-width="2" />
-          <ellipse cx="17" cy="17" rx="13" ry="15" fill="${c}" stroke="#231f20" stroke-width="2.5" />
-        </svg>
-      `;
-      fx.appendChild(el);
-      setTimeout(() => el.remove(), 4800);
-    }
-
-    function makeFirework() {
-      const colors = ["#ff7aa8", "#ffd166", "#7bdff2", "#cdb4db"];
-      const x = 15 + Math.random() * 70;
-      const y = 10 + Math.random() * 32;
-      const col = colors[Math.floor(Math.random() * colors.length)];
-
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI * 2 * i) / 6;
-        const d = document.createElement("div");
-        d.className = "dot-boom";
-        d.style.left = `calc(${x}% + ${Math.cos(ang) * 22}px)`;
-        d.style.top = `calc(${y}% + ${Math.sin(ang) * 22}px)`;
-        d.style.background = col;
-        fx.appendChild(d);
-        setTimeout(() => d.remove(), 700);
+    function startParty() {
+      if (state.phase !== "flame_out") return;
+      state.partyOn = true;
+      state.showLetter = true;
+      state.phase = "party";
+      for (let i = 0; i < 5; i++) {
+        spawnFirework();
+        spawnBalloon();
       }
-    }
-
-    function doParty() {
-      if (phase !== "blown") return;
-      phase = "party";
-      stepTxt.textContent = "party";
-      bubble.textContent = "here's a letter for you";
-      letterIcon.classList.add("show");
-
-      for (let i = 0; i < 4; i++) {
-        setTimeout(makeFirework, i * 300);
-        setTimeout(makeBalloon, i * 350);
-      }
-      setInterval(() => {
-        makeFirework();
-        makeBalloon();
-      }, 1100);
-
-      drawBtns();
+      renderControls();
     }
 
     function openLetter() {
-      document.getElementById("letterOverlay").classList.add("open");
+      document.getElementById("letterModal").classList.add("open");
     }
 
     function closeLetter() {
-      document.getElementById("letterOverlay").classList.remove("open");
-      phase = "photo";
-      stepTxt.textContent = "photo";
-      bubble.textContent = "wanna take a photo together?";
-      drawBtns();
+      document.getElementById("letterModal").classList.remove("open");
+      state.phase = "ask_photo";
+      renderControls();
     }
 
     let stream = null;
-    let facing = "user";
+    let facingMode = "user";
 
     async function openCam() {
-      document.getElementById("camBox").classList.add("open");
-      await startCam();
+      document.getElementById("camModal").classList.add("open");
+      await initCam();
     }
 
-    async function startCam() {
-      const camNote = document.getElementById("camNote");
+    async function initCam() {
+      const camStatus = document.getElementById("camStatus");
       const video = document.getElementById("camVideo");
-      const img = document.getElementById("camImg");
+      const preview = document.getElementById("camPreview");
 
-      img.style.display = "none";
+      preview.style.display = "none";
       video.style.display = "block";
       document.getElementById("snapBtn").style.display = "inline-block";
       document.getElementById("retakeBtn").style.display = "none";
-      document.getElementById("saveBtn").style.display = "none";
+      document.getElementById("saveLink").style.display = "none";
 
       if (stream) {
         stream.getTracks().forEach(t => t.stop());
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        camNote.textContent = "needs an https:// link in Safari or Chrome";
+        camStatus.textContent = "needs an https:// link in Safari or Chrome";
         return;
       }
 
       try {
-        camNote.textContent = "starting camera...";
+        camStatus.textContent = "opening camera...";
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facing },
+          video: { facingMode },
           audio: false
         });
         video.srcObject = stream;
-        video.classList.toggle("flip", facing === "user");
-        camNote.textContent = "tap take pic";
+        video.classList.toggle("mirrored", facingMode === "user");
+        camStatus.textContent = "tap [ SNAP ] when ready";
       } catch (err) {
-        camNote.textContent = "camera blocked or not working";
+        camStatus.textContent = "camera permission denied or unavailable";
       }
     }
 
     async function flipCam() {
-      facing = facing === "user" ? "environment" : "user";
-      await startCam();
+      facingMode = facingMode === "user" ? "environment" : "user";
+      await initCam();
     }
 
-    function snap() {
+    function snapPhoto() {
       const video = document.getElementById("camVideo");
-      const img = document.getElementById("camImg");
-      const canvas = document.getElementById("canvas");
-      const camNote = document.getElementById("camNote");
+      const preview = document.getElementById("camPreview");
+      const saveCanvas = document.getElementById("saveCanvas");
+      const camStatus = document.getElementById("camStatus");
 
       const w = video.videoWidth || 640;
       const h = video.videoHeight || 480;
-      canvas.width = w;
-      canvas.height = h;
+      saveCanvas.width = w;
+      saveCanvas.height = h;
 
-      const ctx = canvas.getContext("2d");
-      ctx.save();
-      if (facing === "user") {
-        ctx.translate(w, 0);
-        ctx.scale(-1, 1);
+      const sCtx = saveCanvas.getContext("2d");
+      sCtx.save();
+      if (facingMode === "user") {
+        sCtx.translate(w, 0);
+        sCtx.scale(-1, 1);
       }
-      ctx.drawImage(video, 0, 0, w, h);
-      ctx.restore();
+      sCtx.drawImage(video, 0, 0, w, h);
+      sCtx.restore();
 
-      // Simple drawn corner box with girl character on saved image
-      const bw = Math.round(w * 0.22);
-      const bh = Math.round(h * 0.34);
-      const bx = w - bw - 14;
-      const by = h - bh - 14;
+      const cw = Math.round(w * 0.24);
+      const ch = Math.round(h * 0.42);
+      const cx = w - cw - Math.round(w * 0.03);
+      const cy = h - ch - Math.round(h * 0.03);
 
-      ctx.fillStyle = "rgba(251, 247, 237, 0.9)";
-      ctx.strokeStyle = "#231f20";
-      ctx.lineWidth = 3;
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeRect(bx, by, bw, bh);
+      sCtx.fillStyle = "rgba(10, 12, 20, 0.88)";
+      sCtx.fillRect(cx, cy, cw, ch);
+      sCtx.strokeStyle = "#ff6b9d";
+      sCtx.lineWidth = Math.max(2, Math.round(w * 0.004));
+      sCtx.strokeRect(cx, cy, cw, ch);
 
-      ctx.fillStyle = "#f595b6";
-      ctx.beginPath();
-      ctx.arc(bx + bw / 2, by + bh * 0.45, Math.min(bw, bh) * 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      sCtx.imageSmoothingEnabled = false;
+      sCtx.drawImage(
+        camGirlCanvas,
+        cx + Math.round(cw * 0.14),
+        cy + Math.round(ch * 0.09),
+        Math.round(cw * 0.72),
+        Math.round(ch * 0.82)
+      );
 
-      ctx.fillStyle = "#ffe0cc";
-      ctx.beginPath();
-      ctx.arc(bx + bw / 2, by + bh * 0.38, Math.min(bw, bh) * 0.14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      const url = canvas.toDataURL("image/png");
-      img.src = url;
-      img.style.display = "block";
+      const url = saveCanvas.toDataURL("image/png");
+      preview.src = url;
+      preview.style.display = "block";
       video.style.display = "none";
 
-      const saveBtn = document.getElementById("saveBtn");
-      saveBtn.href = url;
-      saveBtn.style.display = "inline-block";
+      const saveLink = document.getElementById("saveLink");
+      saveLink.href = url;
+      saveLink.style.display = "inline-block";
       document.getElementById("snapBtn").style.display = "none";
       document.getElementById("retakeBtn").style.display = "inline-block";
-      camNote.textContent = "tap save pic to keep it";
+      camStatus.textContent = "tap [ SAVE ] to download the picture";
     }
 
-    function retake() {
-      startCam();
+    function retakePhoto() {
+      initCam();
     }
 
     function closeCam() {
@@ -760,10 +807,14 @@ Happy belated birthday!! Hope you're doing good and have a really nice year ahea
         stream.getTracks().forEach(t => t.stop());
         stream = null;
       }
-      document.getElementById("camBox").classList.remove("open");
+      document.getElementById("camModal").classList.remove("open");
     }
 
-    drawBtns();
+    renderControls();
+    setInterval(() => {
+      update();
+      render();
+    }, 95);
   </script>
 </body>
 </html>

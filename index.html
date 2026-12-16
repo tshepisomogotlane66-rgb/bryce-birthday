@@ -10,7 +10,7 @@
       --panel: #0e1017;
       --border: #2a2f42;
       --text: #f3f4f8;
-      --muted: #7c8298;
+      --muted: #8b92ab;
       --pink: #ff6b9d;
     }
 
@@ -30,7 +30,7 @@
 
     .cabinet {
       width: 100%;
-      max-width: 740px;
+      max-width: 760px;
       background: var(--panel);
       border: 3px solid var(--border);
       border-radius: 6px;
@@ -67,6 +67,53 @@
       cursor: pointer;
     }
 
+    /* Sharp HTML speech bubble so text is never blurry */
+    .bubble {
+      position: absolute;
+      top: 14%;
+      right: 6%;
+      background: #fffdf7;
+      color: #141218;
+      border: 3px solid #141218;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
+      border-radius: 4px;
+      padding: 8px 13px;
+      font-size: clamp(12px, 2.2vw, 16px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+      z-index: 6;
+      max-width: 76%;
+    }
+
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      right: 28px;
+      border-width: 9px 9px 0 9px;
+      border-style: solid;
+      border-color: #fffdf7 transparent transparent transparent;
+    }
+
+    .bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -12px;
+      right: 26px;
+      border-width: 11px 11px 0 11px;
+      border-style: solid;
+      border-color: #141218 transparent transparent transparent;
+    }
+
+    .bubble.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .scanlines {
       position: absolute;
       inset: 0;
@@ -74,9 +121,9 @@
       background: repeating-linear-gradient(
         to bottom,
         rgba(255, 255, 255, 0) 0px,
-        rgba(255, 255, 255, 0) 2px,
-        rgba(0, 0, 0, 0.22) 3px,
-        rgba(0, 0, 0, 0.22) 4px
+        rgba(255, 255, 255, 0) 3px,
+        rgba(0, 0, 0, 0.16) 4px,
+        rgba(0, 0, 0, 0.16) 5px
       );
       z-index: 5;
     }
@@ -226,12 +273,13 @@
 <body>
   <div class="cabinet">
     <div class="header">
-      <span>MINIGAME // BELATED_BDAY.PY</span>
+      <span>BOWLING_ALLEY // BELATED_BDAY.EXE</span>
       <span id="stageCode">01_ALONE</span>
     </div>
 
     <div class="screen-box">
       <canvas id="pixelStage" width="160" height="100"></canvas>
+      <div class="bubble" id="bubble">happy belated birthday Bryce!</div>
       <div class="scanlines"></div>
 
       <!-- Letter reader -->
@@ -285,52 +333,93 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
-    const FLOOR_Y = 82;
+    const FLOOR_Y = 78;
 
     const stageCode = document.getElementById("stageCode");
     const promptTxt = document.getElementById("promptTxt");
     const btnGroup = document.getElementById("btnGroup");
+    const bubbleEl = document.getElementById("bubble");
 
     function px(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
 
+    // Pixel bowling alley background (pins, lanes, retro neon lights, ball rack)
+    function drawBowlingAlley(tick) {
+      // Dark alley wall
+      px(0, 0, W, FLOOR_Y, "#0c0e18");
+
+      // Retro bowling alley neon stripe on back wall
+      const neonOn = tick % 24 < 20;
+      px(0, 14, W, 2, neonOn ? "#ff4da6" : "#6e1f47");
+      px(0, 17, W, 1, neonOn ? "#4deeea" : "#1d5b5e");
+
+      // Bowling pins standing in background clusters
+      const pinClusters = [26, 78, 130];
+      pinClusters.forEach((baseX, idx) => {
+        const pins = [
+          [0, 0], [-4, 1], [4, 1],
+          [-2, 2], [2, 2], [0, 3]
+        ];
+        pins.forEach(([dx, dy]) => {
+          const x = baseX + dx;
+          const y = 44 + dy * 4;
+          // Pin body
+          px(x, y, 2, 5, "#f1f3f8");
+          // Red neck stripe
+          px(x, y + 1, 2, 1, "#ff4757");
+        });
+      });
+
+      // Bowling lanes & gutters on floor
+      px(0, FLOOR_Y, W, 2, "#38415c");
+      const laneStarts = [10, 62, 114];
+      laneStarts.forEach((lx) => {
+        // Gutter
+        px(lx - 4, FLOOR_Y + 2, 4, H - FLOOR_Y - 2, "#07080d");
+        // Maple lane surface
+        px(lx, FLOOR_Y + 2, 34, H - FLOOR_Y - 2, "#8f6239");
+        // Lane boards & arrows
+        px(lx + 1, FLOOR_Y + 4, 32, 1, "#a67549");
+        px(lx + 1, FLOOR_Y + 10, 32, 1, "#a67549");
+        px(lx + 16, FLOOR_Y + 6, 2, 2, "#e6ccb2");
+      });
+
+      // Small pixel bowling ball on far-left rack
+      px(8, FLOOR_Y - 6, 6, 6, "#3b82f6");
+      px(10, FLOOR_Y - 5, 1, 1, "#090a0f");
+      px(12, FLOOR_Y - 5, 1, 1, "#090a0f");
+      px(11, FLOOR_Y - 3, 1, 1, "#090a0f");
+    }
+
     // Boy: lightskin, black hair, blue eyes
     function drawPixelBoy(x, y, bob) {
       const yy = y + bob;
-      // Black hair
-      px(x + 4, yy + 0, 12, 2, "#121318");
+      px(x + 4, yy + 0, 12, 2, "#141013");
       px(x + 2, yy + 2, 16, 4, "#1a1c24");
       px(x + 1, yy + 4, 3, 5, "#121318");
       px(x + 16, yy + 4, 3, 5, "#121318");
-      // Lightskin face & arms
       px(x + 4, yy + 5, 12, 8, "#f5cba7");
       px(x + 3, yy + 6, 1, 6, "#141013");
       px(x + 16, yy + 6, 1, 6, "#141013");
       px(x + 5, yy + 13, 10, 1, "#141013");
-      // Blue eyes with white shine
       px(x + 6, yy + 7, 3, 4, "#3b82f6");
       px(x + 11, yy + 7, 3, 4, "#3b82f6");
       px(x + 6, yy + 7, 1, 1, "#e0f2fe");
       px(x + 11, yy + 7, 1, 1, "#e0f2fe");
-      // Cheek tint
       px(x + 5, yy + 11, 2, 1, "#f29b9b");
       px(x + 13, yy + 11, 2, 1, "#f29b9b");
-      // Shirt
       px(x + 3, yy + 14, 14, 9, "#8ec2c0");
       px(x + 2, yy + 15, 1, 7, "#141013");
       px(x + 17, yy + 15, 1, 7, "#141013");
-      // Arms (lightskin)
       px(x + 1, yy + 15, 2, 6, "#f5cba7");
       px(x + 17, yy + 15, 2, 6, "#f5cba7");
-      // Shorts & boots
       px(x + 4, yy + 23, 12, 4, "#2f2b36");
       px(x + 5, yy + 27, 3, 4, "#7a3838");
       px(x + 12, yy + 27, 3, 4, "#7a3838");
       px(x + 4, yy + 30, 4, 2, "#141013");
       px(x + 12, yy + 30, 4, 2, "#141013");
-      // Little snack bag
       px(x + 17, yy + 20, 5, 6, "#f7c948");
       px(x + 19, yy + 22, 2, 2, "#e63946");
     }
@@ -338,38 +427,31 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
     // Girl: afro + brown skin
     function drawPixelGirl(x, y, bob) {
       const yy = y + bob;
-      // Big round pixel afro
       px(x + 3, yy - 2, 14, 2, "#141013");
       px(x + 1, yy + 0, 18, 3, "#2b1912");
       px(x + 0, yy + 2, 20, 5, "#3b2319");
       px(x + 0, yy + 7, 4, 4, "#2b1912");
       px(x + 16, yy + 7, 4, 4, "#2b1912");
-      // Brown skin face
       px(x + 4, yy + 5, 12, 8, "#8d5536");
       px(x + 3, yy + 6, 1, 6, "#141013");
       px(x + 16, yy + 6, 1, 6, "#141013");
       px(x + 5, yy + 13, 10, 1, "#141013");
-      // Eyes & smile
       px(x + 6, yy + 7, 3, 4, "#141013");
       px(x + 11, yy + 7, 3, 4, "#141013");
       px(x + 6, yy + 7, 1, 1, "#ffffff");
       px(x + 11, yy + 7, 1, 1, "#ffffff");
       px(x + 9, yy + 11, 2, 1, "#f28b9c");
-      // Pink dress
       px(x + 4, yy + 14, 12, 9, "#ff8eb4");
       px(x + 3, yy + 15, 1, 8, "#141013");
       px(x + 16, yy + 15, 1, 8, "#141013");
-      // Brown skin arms
       px(x + 1, yy + 15, 2, 5, "#8d5536");
       px(x + 17, yy + 15, 2, 5, "#8d5536");
-      // Brown skin legs & shoes
       px(x + 6, yy + 23, 2, 7, "#8d5536");
       px(x + 12, yy + 23, 2, 7, "#8d5536");
       px(x + 5, yy + 30, 4, 2, "#ff6b9d");
       px(x + 11, yy + 30, 4, 2, "#ff6b9d");
     }
 
-    // Camera overlay girl (afro + brown skin)
     const camGirlCanvas = document.getElementById("camOverlayGirl");
     const cgCtx = camGirlCanvas.getContext("2d");
     function renderCamOverlayGirl() {
@@ -435,59 +517,64 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       px(lx + 6, ly + 5, 2, 2, "#ff6b9d");
     }
 
-    function drawPixelSpeech(text, x, y) {
-      const charW = 4;
-      const boxW = Math.min(W - 8, text.length * charW + 8);
-      const boxH = 10;
-      const bx = Math.max(4, Math.min(W - boxW - 4, Math.round(x)));
-      const by = Math.round(y);
-
-      px(bx, by, boxW, boxH, "#141013");
-      px(bx + 1, by + 1, boxW - 2, boxH - 2, "#f8f9fc");
-      px(bx + boxW - 10, by + boxH, 3, 2, "#141013");
-      px(bx + boxW - 9, by + boxH, 2, 1, "#f8f9fc");
-
-      ctx.fillStyle = "#141013";
-      ctx.font = "bold 6px monospace";
-      ctx.textBaseline = "top";
-      ctx.fillText(text, bx + 4, by + 2, boxW - 8);
-    }
-
     let state = {
-      phase: "alone",
+      phase: "alone", // "alone" -> "entering" -> "wish" -> "flame_out" -> "party" -> "ask_photo"
       girlX: W + 10,
       tick: 0,
       flameLit: true,
       partyOn: false,
       showLetter: false,
-      fireworks: [],
       balloons: [],
+      confetti: [],
       smoke: []
     };
-
-    function spawnFirework() {
-      const palette = ["#ff6b9d", "#ffd43b", "#67e8f9", "#c4b5fd", "#86efac", "#ff5252"];
-      state.fireworks.push({
-        x: 18 + Math.floor(Math.random() * (W - 36)),
-        y: 12 + Math.floor(Math.random() * 24),
-        color: palette[Math.floor(Math.random() * palette.length)],
-        r: 1,
-        maxR: 9
-      });
-    }
 
     function spawnBalloon() {
       const palette = ["#ff6b9d", "#ffd43b", "#67e8f9", "#c4b5fd", "#86efac"];
       state.balloons.push({
-        x: 8 + Math.floor(Math.random() * (W - 18)),
+        x: 6 + Math.floor(Math.random() * (W - 16)),
         y: H + 4,
         color: palette[Math.floor(Math.random() * palette.length)],
         phase: Math.random() * Math.PI * 2
       });
     }
 
+    function spawnConfettiBurst() {
+      const palette = ["#ff6b9d", "#ffd43b", "#67e8f9", "#c4b5fd", "#86efac", "#ff5252"];
+      for (let i = 0; i < 16; i++) {
+        state.confetti.push({
+          x: Math.random() * W,
+          y: -4 - Math.random() * 14,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: 0.75 + Math.random() * 0.9,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          w: Math.random() < 0.5 ? 2 : 3,
+          h: Math.random() < 0.5 ? 2 : 1
+        });
+      }
+    }
+
     function spawnSmoke(x, y) {
       state.smoke.push({ x, y, age: 0, maxAge: 18 });
+    }
+
+    function updateBubble() {
+      const showPhases = ["wish", "flame_out", "party", "ask_photo"];
+      if (!showPhases.includes(state.phase)) {
+        bubbleEl.classList.remove("show");
+        return;
+      }
+
+      if (state.phase === "wish") {
+        bubbleEl.textContent = "happy belated birthday Bryce!";
+      } else if (state.phase === "flame_out") {
+        bubbleEl.textContent = "nice! press party time!";
+      } else if (state.phase === "party") {
+        bubbleEl.textContent = "tap the letter to read it!";
+      } else if (state.phase === "ask_photo") {
+        bubbleEl.textContent = "wanna take a photo together?";
+      }
+      bubbleEl.classList.add("show");
     }
 
     function update() {
@@ -517,11 +604,14 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       state.smoke = state.smoke.filter(s => s.age < s.maxAge);
 
       if (state.partyOn) {
-        if (state.tick % 10 === 0) spawnFirework();
-        if (state.tick % 14 === 0 && state.balloons.length < 7) spawnBalloon();
+        if (state.tick % 8 === 0) spawnConfettiBurst();
+        if (state.tick % 13 === 0 && state.balloons.length < 8) spawnBalloon();
 
-        state.fireworks.forEach(fw => fw.r += 0.9);
-        state.fireworks = state.fireworks.filter(fw => fw.r <= fw.maxR);
+        state.confetti.forEach(c => {
+          c.x += c.vx + Math.sin((c.y + state.tick) * 0.15) * 0.25;
+          c.y += c.vy;
+        });
+        state.confetti = state.confetti.filter(c => c.y < H + 4);
 
         state.balloons.forEach(b => {
           b.y -= 0.95;
@@ -529,72 +619,50 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
         });
         state.balloons = state.balloons.filter(b => b.y > -16);
       }
+
+      updateBubble();
     }
 
     function render() {
-      px(0, 0, W, H, "#0a0c14");
+      drawBowlingAlley(state.tick);
 
-      const stars = [[14, 10], [42, 18], [76, 8], [112, 14], [142, 9], [128, 26]];
-      stars.forEach(([sx, sy], idx) => {
-        if ((state.tick + idx * 7) % 16 !== 0) {
-          px(sx, sy, 2, 2, "#2a3047");
-        }
-      });
-
+      // Balloons floating up
       for (const b of state.balloons) {
         const bx = Math.round(b.x + Math.sin(b.phase) * 2);
         const by = Math.round(b.y);
         px(bx + 1, by, 6, 8, b.color);
         px(bx, by + 2, 8, 4, b.color);
         px(bx + 3, by + 8, 2, 2, b.color);
-        px(bx + 3, by + 10, 1, 5, "#5c647d");
+        px(bx + 3, by + 10, 1, 5, "#d8dee9");
       }
-
-      for (const fw of state.fireworks) {
-        const r = Math.round(fw.r);
-        const cx = Math.round(fw.x);
-        const cy = Math.round(fw.y);
-        px(cx, cy, 2, 2, fw.color);
-        px(cx - r, cy, 2, 2, fw.color);
-        px(cx + r, cy, 2, 2, fw.color);
-        px(cx, cy - r, 2, 2, fw.color);
-        px(cx, cy + r, 2, 2, fw.color);
-        const d = Math.round(r * 0.7);
-        px(cx - d, cy - d, 2, 2, fw.color);
-        px(cx + d, cy - d, 2, 2, fw.color);
-        px(cx - d, cy + d, 2, 2, fw.color);
-        px(cx + d, cy + d, 2, 2, fw.color);
-      }
-
-      px(0, FLOOR_Y, W, 2, "#394059");
-      px(0, FLOOR_Y + 2, W, H - FLOOR_Y - 2, "#121520");
 
       const bob = Math.floor(state.tick / 6) % 2 === 0 ? 0 : -1;
 
-      const boyX = 24;
+      // Boy standing alone on the left
+      const boyX = 22;
       const boyY = FLOOR_Y - 32;
       drawPixelBoy(boyX, boyY, bob);
 
+      // Girl + cake entering from right
       if (state.phase !== "alone") {
         const girlY = FLOOR_Y - 32;
         drawPixelGirl(state.girlX, girlY, bob);
         drawPixelCake(state.girlX + 18, FLOOR_Y - 14, state.flameLit, state.tick);
       }
 
+      // Smoke puffs
       for (const s of state.smoke) {
         px(s.x, s.y, 3, 3, s.age % 2 === 0 ? "#8c93a8" : "#5c6278");
       }
 
+      // Letter item
       if (state.showLetter) {
         drawPixelLetter(boyX + 27, FLOOR_Y - 12, bob);
       }
 
-      if (["wish", "flame_out", "party", "ask_photo"].includes(state.phase)) {
-        let line = "happy belated birthday Bryce!";
-        if (state.phase === "flame_out") line = "flame out! hit party time!";
-        if (state.phase === "party") line = "tap the letter to read it!";
-        if (state.phase === "ask_photo") line = "wanna take a photo together?";
-        drawPixelSpeech(line, state.girlX - 28, 24);
+      // Confetti flying across the screen
+      for (const c of state.confetti) {
+        px(c.x, c.y, c.w, c.h, c.color);
       }
 
       stageCode.textContent = state.phase.toUpperCase();
@@ -633,19 +701,19 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       promptTxt.textContent = "";
 
       if (state.phase === "alone" || state.phase === "entering") {
-        promptTxt.textContent = "...";
+        promptTxt.textContent = "bowling alley...";
         return;
       }
 
       if (state.phase === "wish") {
-        promptTxt.textContent = "tap the candle flame to put it out";
+        promptTxt.textContent = "tap the candle flame to blow it out";
         const b = document.createElement("button");
         b.className = "primary";
         b.textContent = "[ BLOW FLAME ]";
         b.onclick = blowOutFlame;
         btnGroup.appendChild(b);
       } else if (state.phase === "flame_out") {
-        promptTxt.textContent = "candle out!";
+        promptTxt.textContent = "candles out!";
         const b = document.createElement("button");
         b.className = "primary";
         b.textContent = "[ PARTY TIME ]";
@@ -674,6 +742,7 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       state.phase = "flame_out";
       for (let i = 0; i < 6; i++) spawnSmoke(state.girlX + 24, FLOOR_Y - 18 - i * 2);
       renderControls();
+      updateBubble();
     }
 
     function startParty() {
@@ -681,11 +750,11 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       state.partyOn = true;
       state.showLetter = true;
       state.phase = "party";
-      for (let i = 0; i < 5; i++) {
-        spawnFirework();
-        spawnBalloon();
-      }
+      spawnConfettiBurst();
+      spawnConfettiBurst();
+      for (let i = 0; i < 5; i++) spawnBalloon();
       renderControls();
+      updateBubble();
     }
 
     function openLetter() {
@@ -696,8 +765,10 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       document.getElementById("letterModal").classList.remove("open");
       state.phase = "ask_photo";
       renderControls();
+      updateBubble();
     }
 
+    // Camera booth
     let stream = null;
     let facingMode = "user";
 

@@ -6,20 +6,23 @@
   <title>bryce_birthday.sh</title>
   <style>
     :root {
-      --bg: #06070a;
-      --term: #0b0d12;
-      --border: #252b36;
+      --bg: #050608;
+      --term: #0a0c11;
+      --border: #252c38;
       --fg: #e6edf3;
-      --muted: #6e7681;
+      --muted: #66707d;
       --boy: #7cc4ff;
+      --boy-dim: #4682b4;
       --girl: #ff9ec4;
+      --girl-dim: #d96b98;
       --cake: #ffd180;
-      --frost: #fff0d4;
+      --frost: #fff3dc;
       --flame: #ff5252;
       --accent: #ff6b9d;
       --cyan: #67e8f9;
       --gold: #fde047;
       --purple: #c4b5fd;
+      --green: #86efac;
     }
 
     * { box-sizing: border-box; }
@@ -33,16 +36,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
     }
 
     .window {
       width: 100%;
-      max-width: 760px;
+      max-width: 860px;
       background: var(--term);
       border: 1px solid var(--border);
       border-radius: 8px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.9);
       overflow: hidden;
     }
 
@@ -51,7 +54,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 8px 14px;
-      background: #10141c;
+      background: #0f131b;
       border-bottom: 1px solid var(--border);
       font-size: 12px;
       color: var(--muted);
@@ -72,7 +75,7 @@
 
     .canvas-wrap {
       background: #07080c;
-      border: 1px solid #1b202a;
+      border: 1px solid #1a202c;
       border-radius: 4px;
       padding: 10px 12px;
       overflow-x: auto;
@@ -81,14 +84,16 @@
     pre.grid {
       margin: 0;
       white-space: pre;
-      font-size: clamp(9.5px, 1.9vw, 13.5px);
-      line-height: 1.22;
+      font-size: clamp(8.2px, 1.52vw, 11.8px);
+      line-height: 1.2;
       letter-spacing: 0;
       user-select: none;
     }
 
     .c-boy { color: var(--boy); }
+    .c-boy-dim { color: var(--boy-dim); }
     .c-girl { color: var(--girl); }
+    .c-girl-dim { color: var(--girl-dim); }
     .c-cake { color: var(--cake); }
     .c-frost { color: var(--frost); }
     .c-flame { color: var(--flame); font-weight: bold; }
@@ -99,6 +104,7 @@
     .c-gold { color: var(--gold); }
     .c-cyan { color: var(--cyan); }
     .c-purple { color: var(--purple); }
+    .c-green { color: var(--green); }
     .c-muted { color: var(--muted); }
 
     .hit-flame {
@@ -177,7 +183,7 @@
     .cam-stage {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       aspect-ratio: 4 / 3;
       margin: 0 auto 12px;
       background: #050608;
@@ -201,12 +207,12 @@
       position: absolute;
       right: 10px;
       bottom: 8px;
-      background: rgba(8, 10, 15, 0.86);
+      background: rgba(8, 10, 15, 0.88);
       border: 1px solid var(--girl);
       padding: 8px 10px;
       white-space: pre;
-      font-size: clamp(9.5px, 2vw, 12px);
-      line-height: 1.18;
+      font-size: clamp(8.5px, 1.8vw, 11px);
+      line-height: 1.15;
       color: var(--girl);
       pointer-events: none;
     }
@@ -226,7 +232,7 @@
         <span class="dot g"></span>
       </div>
       <div>bryce@birthday:~/party $ python3 belated_bday.py</div>
-      <div id="phaseLabel">init</div>
+      <div id="phaseLabel">boot</div>
     </div>
 
     <div class="screen">
@@ -235,13 +241,13 @@
       </div>
 
       <div id="letterPanel" class="letter-panel">
-        <div class="letter-header">┌──[ from: me  ──&gt;  to: bryce ]─────────────────────────┐</div>
+        <div class="letter-header">┌──[ envelope: to bryce  |  status: opened ]─────────────────────────┐</div>
         <div id="letterText" class="letter-body"></div>
         <button type="button" class="primary" onclick="closeLetter()">[ exit letter ]</button>
       </div>
 
       <div id="cameraPanel" class="camera-panel">
-        <div class="status" style="margin-bottom: 8px;">┌─ photo booth: pose with her ───────────────────────┐</div>
+        <div class="status" style="margin-bottom: 8px;">┌─ photo booth: pose with her ───────────────────────────────────────┐</div>
         <div class="cam-stage">
           <video id="videoEl" class="mirrored" autoplay playsinline muted></video>
           <img id="photoPreview" alt="Captured photo with character" style="display:none;" />
@@ -270,69 +276,93 @@
     // === CUSTOMIZE YOUR LETTER MESSAGE HERE ===
     const BIRTHDAY_MESSAGE = `Hey Bryce,
 
-Happy belated birthday!! I'm really glad you're around and hope this year brings you good days, lots of laughs, and everything you're wishing for.
+Happy belated birthday!! I'm so glad you're around and hope this year brings you good days, lots of laughs, and everything you've been hoping for.
 
 — with love`;
 
     document.getElementById("letterText").textContent = BIRTHDAY_MESSAGE;
 
-    // Larger terminal grid for richer detail
-    const COLS = 66;
-    const ROWS = 22;
+    // Larger 76x26 terminal canvas
+    const COLS = 76;
+    const ROWS = 26;
 
-    // Detailed multi-line sprites
-    const BOY_SPRITE = [
-      "   .----.   ",
-      "  / .--. \\  ",
-      "  | (o)(o) | ",
-      "  \\  __  /  ",
-      "   '-.__-'   ",
-      "  .--|  |--. ",
-      " /   |  |   \\",
-      " |   '--'   |",
-      " '---.  .---'",
-      "     |  |    ",
-      "    /    \\   ",
-      "   (__  __)  "
-    ];
+    // Detailed sprites (with blink frames for eyes)
+    function getBoySprite(blink) {
+      const eyes = blink ? "| (-)(-) | " : "| (o)(o) | ";
+      return [
+        "    .------.    ",
+        "   /  /  /  \\   ",
+        "  /  '--'    \\  ",
+        eyes,
+        "  \\    __    /  ",
+        "   '-.____.-'   ",
+        "   .--|  |--.   ",
+        "  /   |  |   \\  ",
+        "  |   |  |   |  ",
+        "  |   '--'   |  ",
+        "  '----..----'  ",
+        "      |  |      ",
+        "      |  |      ",
+        "     /    \\     ",
+        "    /      \\    ",
+        "   (__    __)   "
+      ];
+    }
 
-    const GIRL_SPRITE = [
-      "   .------.  ",
-      "  / .----. \\ ",
-      "  |(o)  (o)| ",
-      "  \\   __   / ",
-      "   '-.__.-'  ",
-      "  .--|  |--. ",
-      " /   |  |   \\",
-      " '---.  .---'",
-      "    /    \\   ",
-      "   /______\\  ",
-      "     |  |    ",
-      "    /    \\   ",
-      "   (__  __)  "
-    ];
+    function getGirlSprite(blink) {
+      const eyes = blink ? "| (-)(-) | " : "| (o)(o) | ";
+      return [
+        "    .--------.    ",
+        "   /  .----.  \\   ",
+        "  (  /  __  \\  )  ",
+        eyes,
+        "  (  \\  --  /  )  ",
+        "   '-.`----'.-'   ",
+        "    .--|  |--.    ",
+        "   /   |  |   \\   ",
+        "  /    '--'    \\  ",
+        "  '----.  .----'  ",
+        "      /    \\      ",
+        "     /      \\     ",
+        "    /________\\    ",
+        "      |    |      ",
+        "     /      \\     ",
+        "    (__    __)    "
+      ];
+    }
 
     const LETTER_SPRITE = [
-      "  .-------------.  ",
-      "  | \\         / |  ",
-      "  |  \\       /  |  ",
-      "  |   \\     /   |  ",
-      "  |    '---'    |  ",
-      "  '-------------'  "
+      "   .-----------------.   ",
+      "  / \\               / \\  ",
+      " |   \\             /   | ",
+      " |    \\           /    | ",
+      " |     '---------'     | ",
+      " |    [ open me ]      | ",
+      " '---------------------' "
     ];
 
     document.getElementById("overlaySprite").textContent =
-      GIRL_SPRITE.join("\n") + "\n\n [ bday! ]";
+      getGirlSprite(false).join("\n") + "\n\n   [ bday! ]";
 
     let state = {
-      phase: "alone",
+      phase: "boot", // "boot" -> "alone" -> "girl_entering" -> "wish_lit" -> "flame_out" -> "party" -> "letter_ready" -> "letter_open" -> "ask_photo" -> "photo_mode"
       girlX: COLS,
       tick: 0,
       flameLit: true,
       partyStarted: false,
       hasLetter: false,
       fireworks: [],
-      balloons: []
+      balloons: [],
+      smoke: [],
+      stars: [
+        { x: 5, y: 2, ch: ".", cls: "c-muted" },
+        { x: 18, y: 4, ch: "+", cls: "c-cyan" },
+        { x: 36, y: 1, ch: ".", cls: "c-gold" },
+        { x: 52, y: 3, ch: "*", cls: "c-girl-dim" },
+        { x: 69, y: 2, ch: ".", cls: "c-muted" },
+        { x: 13, y: 7, ch: ".", cls: "c-boy-dim" },
+        { x: 63, y: 6, ch: "+", cls: "c-purple" }
+      ]
     };
 
     const gridEl = document.getElementById("grid");
@@ -384,22 +414,23 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
     }
 
     function spawnFirework() {
-      const colors = ["c-flame", "c-gold", "c-cyan", "c-girl", "c-boy", "c-purple"];
-      const cx = 10 + Math.floor(Math.random() * (COLS - 20));
+      const colors = ["c-flame", "c-gold", "c-cyan", "c-girl", "c-boy", "c-purple", "c-green"];
+      const cx = 12 + Math.floor(Math.random() * (COLS - 24));
       const cy = 2 + Math.floor(Math.random() * 6);
       const cls = colors[Math.floor(Math.random() * colors.length)];
-      const chars = ["*", "+", ".", "x", "o", ":"];
+      const chars = ["*", "+", ".", "x", "o", ":", "#"];
       const offsets = [
         [0, 0],
         [-1, 0], [1, 0], [0, -1], [0, 1],
         [-1, -1], [1, -1], [-1, 1], [1, 1],
         [-2, 0], [2, 0], [0, -2], [0, 2],
-        [-2, -1], [2, -1], [-2, 1], [2, 1]
+        [-2, -1], [2, -1], [-2, 1], [2, 1],
+        [-3, 0], [3, 0]
       ];
       state.fireworks.push({
         cx, cy, cls,
         age: 0,
-        maxAge: 8,
+        maxAge: 9,
         points: offsets.map(([dx, dy]) => ({
           dx, dy,
           ch: chars[Math.floor(Math.random() * chars.length)]
@@ -410,9 +441,18 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
     function spawnBalloon() {
       const colors = ["c-girl", "c-cyan", "c-gold", "c-boy", "c-flame", "c-purple"];
       state.balloons.push({
-        x: 3 + Math.floor(Math.random() * (COLS - 10)),
-        y: ROWS - 3,
+        x: 3 + Math.floor(Math.random() * (COLS - 11)),
+        y: ROWS - 4,
         cls: colors[Math.floor(Math.random() * colors.length)],
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnSmoke(x, y) {
+      state.smoke.push({
+        x, y,
+        age: 0,
+        maxAge: 12,
         wobble: Math.random() * Math.PI * 2
       });
     }
@@ -420,12 +460,17 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
     function updateSimulation() {
       state.tick++;
 
-      if (state.phase === "alone") {
-        if (state.tick === 16) {
+      if (state.phase === "boot") {
+        if (state.tick >= 16) {
+          state.phase = "alone";
+          state.tick = 0;
+        }
+      } else if (state.phase === "alone") {
+        if (state.tick >= 16) {
           state.phase = "girl_entering";
         }
       } else if (state.phase === "girl_entering") {
-        const targetX = 28;
+        const targetX = 32;
         if (state.girlX > targetX) {
           state.girlX -= 1;
         } else {
@@ -434,37 +479,79 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
         }
       }
 
+      // Curling smoke after candle is blown out
+      if (!state.flameLit && state.tick % 4 === 0 && state.smoke.length < 8) {
+        const cakeX = state.girlX + 18;
+        const cakeY = ROWS - 8;
+        spawnSmoke(cakeX + 6, cakeY - 4);
+      }
+      state.smoke.forEach(s => {
+        s.y -= 0.35;
+        s.wobble += 0.45;
+        s.age++;
+      });
+      state.smoke = state.smoke.filter(s => s.age < s.maxAge && s.y > 0);
+
       if (state.partyStarted) {
-        if (state.tick % 8 === 0) spawnFirework();
-        if (state.tick % 10 === 0 && state.balloons.length < 8) spawnBalloon();
+        if (state.tick % 7 === 0) spawnFirework();
+        if (state.tick % 9 === 0 && state.balloons.length < 10) spawnBalloon();
 
         state.fireworks.forEach(fw => fw.age++);
         state.fireworks = state.fireworks.filter(fw => fw.age < fw.maxAge);
 
         state.balloons.forEach(b => {
-          b.y -= 0.42;
+          b.y -= 0.44;
           b.wobble += 0.32;
         });
-        state.balloons = state.balloons.filter(b => b.y > -4);
+        state.balloons = state.balloons.filter(b => b.y > -5);
       }
     }
 
     function renderGrid() {
       const cells = createEmptyGrid();
 
-      // Floor and subtle terminal border line
-      drawText(cells, 0, ROWS - 2, "═".repeat(COLS), "c-muted");
-      drawText(cells, 2, ROWS - 1, "stage: birthday_terminal.canvas", "c-muted");
+      // Subtle terminal outer frame corners & floor
+      drawText(cells, 0, 0, "┌", "c-muted");
+      drawText(cells, COLS - 1, 0, "┐", "c-muted");
+      drawText(cells, 0, ROWS - 2, "└" + "═".repeat(COLS - 2) + "┘", "c-muted");
+      drawText(cells, 2, ROWS - 1, "canvas: 76x26 | scene: belated_birthday_bryce", "c-muted");
+
+      // Twinkling background stars
+      for (const st of state.stars) {
+        const blinkChar = (state.tick + st.x) % 12 === 0 ? " " : st.ch;
+        drawText(cells, st.x, st.y, blinkChar, st.cls);
+      }
+
+      // Boot / code preview phase (mimics video's code-to-runtime feel)
+      if (state.phase === "boot") {
+        const lines = [
+          "$ cat delivery.py",
+          "class TerminalCanvas:",
+          "    def __init__(self, w=76, h=26): self.grid = ...",
+          "    def draw_sprite(self, x, y, sprite, color): ...",
+          "",
+          "$ python3 belated_bday.py --for Bryce"
+        ];
+        const visibleLines = Math.min(lines.length, 1 + Math.floor(state.tick / 3));
+        drawBox(cells, 8, 5, 60, 10, "c-box");
+        for (let i = 0; i < visibleLines; i++) {
+          const cls = lines[i].startsWith("$") ? "c-green" : "c-cyan";
+          drawText(cells, 11, 7 + i, lines[i], cls);
+        }
+        renderHtmlFromCells(cells, -1, -1);
+        phaseLabelEl.textContent = "boot";
+        return;
+      }
 
       // Multi-line balloons
       for (const b of state.balloons) {
-        const bx = Math.round(b.x + Math.sin(b.wobble) * 1.4);
+        const bx = Math.round(b.x + Math.sin(b.wobble) * 1.6);
         const by = Math.round(b.y);
-        drawText(cells, bx, by,     ".---.", b.cls);
-        drawText(cells, bx, by + 1, "| * |", b.cls);
-        drawText(cells, bx, by + 2, "'---'", b.cls);
-        drawText(cells, bx + 2, by + 3, "/", "c-muted");
-        drawText(cells, bx + 1, by + 4, "\\", "c-muted");
+        drawText(cells, bx, by,     " .---. ", b.cls);
+        drawText(cells, bx, by + 1, "(  *  )", b.cls);
+        drawText(cells, bx, by + 2, " '---' ", b.cls);
+        drawText(cells, bx + 3, by + 3, "/", "c-muted");
+        drawText(cells, bx + 2, by + 4, "\\", "c-muted");
       }
 
       // Multi-ring fireworks
@@ -474,66 +561,80 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
           drawText(
             cells,
             fw.cx + p.dx * scale,
-            fw.cy + Math.round(p.dy * scale * 0.75),
+            fw.cy + Math.round(p.dy * scale * 0.72),
             p.ch,
             fw.cls
           );
         }
       }
 
-      // Boy standing on the left
+      // Smoke puffs when flame is blown out
+      for (const s of state.smoke) {
+        const sx = Math.round(s.x + Math.sin(s.wobble) * 1.2);
+        const sy = Math.round(s.y);
+        const ch = s.age % 2 === 0 ? "~" : ".";
+        drawText(cells, sx, sy, ch, "c-smoke");
+      }
+
+      // Blinking timing
+      const blink = state.tick % 28 === 0 || state.tick % 28 === 1;
+
+      // Boy standing alone on the left
       const boyX = 8;
-      const boyY = ROWS - 2 - BOY_SPRITE.length;
-      drawSprite(cells, boyX, boyY, BOY_SPRITE, "c-boy");
+      const boyY = ROWS - 2 - getBoySprite(false).length;
+      drawSprite(cells, boyX, boyY, getBoySprite(blink), "c-boy");
 
-      // Girl walking in / standing with multi-tier cake
-      const girlY = ROWS - 2 - GIRL_SPRITE.length;
+      // Girl walking in with multi-tier birthday cake
+      const girlY = ROWS - 2 - getGirlSprite(false).length;
+      const cakeX = state.girlX + 18;
+      const cakeY = ROWS - 8;
+      const flameRow = cakeY - 3;
+      const flameCol = cakeX + 6;
+
       if (state.phase !== "alone") {
-        drawSprite(cells, state.girlX, girlY, GIRL_SPRITE, "c-girl");
+        drawSprite(cells, state.girlX, girlY, getGirlSprite(blink), "c-girl");
 
-        // Detailed cake held beside girl
-        const cakeX = state.girlX + 13;
-        const cakeY = ROWS - 7;
         const flameChar = state.flameLit
           ? (state.tick % 4 < 2 ? "^" : "*")
-          : "~";
+          : "x";
         const flameCls = state.flameLit ? "c-flame" : "c-smoke";
 
-        drawText(cells, cakeX + 6, cakeY - 3, flameChar, flameCls);
+        drawText(cells, flameCol, flameRow, flameChar, flameCls);
         drawText(cells, cakeX + 6, cakeY - 2, "|", "c-frost");
-        drawText(cells, cakeX + 2, cakeY - 1, ".---------.", "c-frost");
-        drawText(cells, cakeX + 1, cakeY,     "| ~ ~ ~ ~ |", "c-cake");
-        drawText(cells, cakeX,     cakeY + 1, "+-----------+", "c-frost");
-        drawText(cells, cakeX,     cakeY + 2, "|  bday!    |", "c-cake");
-        drawText(cells, cakeX - 1, cakeY + 3, "================", "c-muted");
+        drawText(cells, cakeX + 3, cakeY - 1, ".-----------.", "c-frost");
+        drawText(cells, cakeX + 2, cakeY,     "|  ~ ~ ~ ~  |", "c-cake");
+        drawText(cells, cakeX + 1, cakeY + 1, "+-------------+", "c-frost");
+        drawText(cells, cakeX + 1, cakeY + 2, "|   bday!     |", "c-cake");
+        drawText(cells, cakeX,     cakeY + 3, "=================", "c-muted");
       }
 
       // Speech bubble
       if (["wish_lit", "flame_out", "party", "letter_ready", "ask_photo"].includes(state.phase)) {
         let msg = "happy belated birthday Bryce!";
-        if (state.phase === "flame_out") msg = "flame out! ready for party time?";
-        if (state.phase === "party") msg = "WOO! here is a letter for you~";
-        if (state.phase === "letter_ready") msg = "tap the letter box to read it!";
+        if (state.phase === "flame_out") msg = "flame out! hit party time!";
+        if (state.phase === "party") msg = "WOO! here's a letter for you~";
+        if (state.phase === "letter_ready") msg = "tap the letter to read it!";
         if (state.phase === "ask_photo") msg = "wanna take a photo together?";
 
-        const boxW = Math.min(COLS - 4, msg.length + 4);
-        const boxX = Math.max(2, Math.min(COLS - boxW - 2, state.girlX - 6));
+        const boxW = Math.min(COLS - 6, msg.length + 4);
+        const boxX = Math.max(3, Math.min(COLS - boxW - 3, state.girlX - 8));
         drawBox(cells, boxX, 1, boxW, 3, "c-box");
         drawText(cells, boxX + 2, 2, msg.slice(0, boxW - 4), "c-speech");
       }
 
-      // Letter sprite between them once party starts
+      // Letter sprite once party begins
       if (state.hasLetter) {
-        const letterX = Math.max(boyX + 13, state.girlX - 18);
+        const letterX = Math.max(boyX + 17, state.girlX - 24);
         const letterY = ROWS - 2 - LETTER_SPRITE.length;
         drawSprite(cells, letterX, letterY, LETTER_SPRITE, "c-gold");
-        drawText(cells, letterX + 4, letterY - 1, "[letter]", "c-accent");
+        drawText(cells, letterX + 7, letterY - 1, "[letter]", "c-accent");
       }
 
-      // Convert grid to HTML
-      const flameRow = (ROWS - 7) - 3;
-      const flameCol = (state.girlX + 13) + 6;
+      renderHtmlFromCells(cells, flameRow, flameCol);
+      phaseLabelEl.textContent = state.phase.replace("_", " ");
+    }
 
+    function renderHtmlFromCells(cells, flameRow, flameCol) {
       let html = "";
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
@@ -555,16 +656,14 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
         }
         if (r < ROWS - 1) html += "\n";
       }
-
       gridEl.innerHTML = html;
-      phaseLabelEl.textContent = state.phase.replace("_", " ");
     }
 
     function renderControls() {
       controlsEl.innerHTML = "";
       hintEl.textContent = "";
 
-      if (state.phase === "alone" || state.phase === "girl_entering") {
+      if (["boot", "alone", "girl_entering"].includes(state.phase)) {
         hintEl.textContent = "running belated_bday.py...";
         return;
       }
@@ -628,7 +727,7 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
       state.partyStarted = true;
       state.hasLetter = true;
       state.phase = "letter_ready";
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         spawnFirework();
         spawnBalloon();
       }
@@ -723,24 +822,24 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
       ctx.drawImage(videoEl, 0, 0, w, h);
       ctx.restore();
 
-      const cardW = Math.round(w * 0.30);
-      const cardH = Math.round(h * 0.42);
+      const cardW = Math.round(w * 0.32);
+      const cardH = Math.round(h * 0.48);
       const cardX = w - cardW - Math.round(w * 0.04);
       const cardY = h - cardH - Math.round(h * 0.04);
 
-      ctx.fillStyle = "rgba(8, 10, 15, 0.88)";
+      ctx.fillStyle = "rgba(8, 10, 15, 0.9)";
       ctx.fillRect(cardX, cardY, cardW, cardH);
       ctx.strokeStyle = "#ff9ec4";
       ctx.lineWidth = Math.max(2, Math.round(w * 0.004));
       ctx.strokeRect(cardX, cardY, cardW, cardH);
 
-      const fontSize = Math.max(10, Math.round(h * 0.025));
+      const fontSize = Math.max(9, Math.round(h * 0.022));
       ctx.font = `bold ${fontSize}px ui-monospace, Menlo, monospace`;
       ctx.fillStyle = "#ff9ec4";
       ctx.textAlign = "center";
 
-      const lines = [...GIRL_SPRITE, "", "[ bday! ]"];
-      const lineStep = fontSize * 1.2;
+      const lines = [...getGirlSprite(false), "", "[ bday! ]"];
+      const lineStep = fontSize * 1.18;
       const startY = cardY + (cardH - lines.length * lineStep) / 2 + fontSize * 0.8;
       lines.forEach((line, idx) => {
         ctx.fillText(line, cardX + cardW / 2, startY + idx * lineStep);
@@ -778,7 +877,7 @@ Happy belated birthday!! I'm really glad you're around and hope this year brings
     setInterval(() => {
       updateSimulation();
       renderGrid();
-    }, 110);
+    }, 105);
   </script>
 </body>
 </html>

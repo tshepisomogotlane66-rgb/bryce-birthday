@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BOWLING_ALLEY // BELATED_BDAY.EXE</title>
+  <title>BELATED_BDAY</title>
   <style>
     :root {
       --bg: #050508;
@@ -41,7 +41,7 @@
     .header {
       flex: 0 0 auto;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       padding: 8px 16px;
       background: #090a0f;
@@ -49,30 +49,6 @@
       font-size: 12px;
       letter-spacing: 0.06em;
       color: var(--muted);
-      gap: 10px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .mini-btn {
-      font: inherit;
-      font-size: 11px;
-      font-weight: bold;
-      color: var(--cyan);
-      background: #141926;
-      border: 1px solid #333d59;
-      border-radius: 3px;
-      padding: 3px 8px;
-      cursor: pointer;
-    }
-
-    .mini-btn:hover {
-      border-color: var(--pink);
-      color: #fff;
     }
 
     .screen-box {
@@ -94,6 +70,33 @@
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       cursor: pointer;
+    }
+
+    .boombox-toggle {
+      display: none;
+      position: absolute;
+      transform: translate(-50%, -100%);
+      z-index: 7;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 2px solid #141218;
+      background: var(--gold);
+      color: #141218;
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .boombox-toggle:hover {
+      background: #ffe066;
+    }
+
+    .boombox-toggle.visible {
+      display: inline-block;
     }
 
     .bubble {
@@ -179,14 +182,6 @@
       border: 3px solid var(--pink);
       box-shadow: 6px 6px 0 #050608;
       padding: 20px;
-    }
-
-    .letter-top {
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--pink);
-      margin-bottom: 12px;
-      letter-spacing: 0.05em;
     }
 
     .letter-msg {
@@ -347,31 +342,26 @@
 <body>
   <div class="cabinet">
     <div class="header">
-      <span>BOWLING_ALLEY // BELATED_BDAY.EXE</span>
-      <div class="header-right">
-        <span id="musicTag">TUNE: CASSETTE READY</span>
-        <button type="button" class="mini-btn" id="muteBtn" onclick="toggleMute()">[ MUTE ]</button>
-        <span id="stageCode">00_CASSETTE</span>
-      </div>
+      <span id="stageCode">00_CASSETTE</span>
     </div>
 
-    <div class="screen-box">
+    <div class="screen-box" id="screenBox">
       <canvas id="pixelStage" width="200" height="100"></canvas>
+      <button type="button" class="boombox-toggle" id="boomboxToggleBtn" onclick="toggleSongPause()">[ PAUSE ]</button>
       <div class="bubble" id="bubble">lets get on with some tunes first shall we</div>
       <div class="scanlines"></div>
 
       <!-- Letter reader -->
       <div class="letter-modal" id="letterModal">
         <div class="letter-box">
-          <div class="letter-top">[ BIRTHDAY_LETTER.TXT ]</div>
           <p class="letter-msg">Oh Bryce!!!
 
 Happy belated befday man. Sorry this came a bit late, we don't rush perfection. You're lowkey kinda cool
 
 From girthy mega Brenda</p>
           <div class="iou-card">
-            <div class="iou-badge">[ OFFICIAL IOU // 1 BIRTHDAY GIFT ]</div>
-            <div>I owe you one official birthday gift whenever we link up — but let's be fr, the greatest gift you'll ever get is meeting me.</div>
+            <div class="iou-badge">IOU</div>
+            <div>but let's be fr, the greatest gift you'll ever get is meeting me.</div>
           </div>
           <button type="button" class="primary" onclick="closeLetter()">[ EXIT LETTER ]</button>
         </div>
@@ -413,20 +403,19 @@ From girthy mega Brenda</p>
     const SONG_FILE = "birthday-song.mp3";
 
     const cassetteAudio = document.getElementById("cassetteAudio");
+    const boomboxToggleBtn = document.getElementById("boomboxToggleBtn");
     cassetteAudio.src = SONG_FILE;
 
     let usingRealSong = false;
-    let musicPlaying = false;
-    let musicMuted = false;
+    let musicStarted = false;
+    let musicPaused = false;
 
     cassetteAudio.addEventListener("canplaythrough", () => {
       usingRealSong = true;
-      updateMusicTag();
     });
 
     cassetteAudio.addEventListener("error", () => {
       usingRealSong = false;
-      updateMusicTag();
     });
 
     // Fallback synth if SONG_FILE is not uploaded yet
@@ -439,7 +428,7 @@ From girthy mega Brenda</p>
     ];
 
     function playFallbackTone(freq, duration = 0.18) {
-      if (!audioCtx || musicMuted || usingRealSong || !freq) return;
+      if (!audioCtx || musicPaused || usingRealSong || !freq) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -461,7 +450,7 @@ From girthy mega Brenda</p>
       if (audioCtx.state === "suspended") audioCtx.resume();
       if (!noteTimer) {
         noteTimer = setInterval(() => {
-          if (musicPlaying && !musicMuted && !usingRealSong) {
+          if (musicStarted && !musicPaused && !usingRealSong) {
             playFallbackTone(FALLBACK_NOTES[noteStep % FALLBACK_NOTES.length], 0.18);
             noteStep++;
           }
@@ -469,50 +458,49 @@ From girthy mega Brenda</p>
       }
     }
 
+    function updateBoomboxButton() {
+      if (!musicStarted) {
+        boomboxToggleBtn.classList.remove("visible");
+        return;
+      }
+      boomboxToggleBtn.classList.add("visible");
+      boomboxToggleBtn.textContent = musicPaused ? "[ RESUME ]" : "[ PAUSE ]";
+    }
+
     function startMusic() {
-      musicPlaying = true;
-      cassetteAudio.muted = musicMuted;
+      musicStarted = true;
+      musicPaused = false;
+      updateBoomboxButton();
 
       cassetteAudio.play().then(() => {
         usingRealSong = true;
-        updateMusicTag();
       }).catch(() => {
         usingRealSong = false;
         startFallbackLoop();
-        updateMusicTag();
       });
     }
 
-    function toggleMute() {
-      musicMuted = !musicMuted;
-      cassetteAudio.muted = musicMuted;
-      if (!musicMuted && musicPlaying) {
+    function toggleSongPause() {
+      if (!musicStarted) return;
+      musicPaused = !musicPaused;
+
+      if (musicPaused) {
+        if (usingRealSong) {
+          cassetteAudio.pause();
+        }
+      } else {
         if (usingRealSong) {
           cassetteAudio.play().catch(() => {});
         } else if (audioCtx && audioCtx.state === "suspended") {
           audioCtx.resume();
         }
       }
-      updateMusicTag();
-    }
-
-    function updateMusicTag() {
-      const tag = document.getElementById("musicTag");
-      const btn = document.getElementById("muteBtn");
-      if (!musicPlaying) {
-        tag.textContent = "TUNE: CASSETTE READY";
-      } else if (musicMuted) {
-        tag.textContent = "TUNE: MUTED";
-      } else if (usingRealSong) {
-        tag.textContent = "TUNE: PLAYING " + SONG_FILE.toUpperCase();
-      } else {
-        tag.textContent = "TUNE: SYNTH (ADD " + SONG_FILE.toUpperCase() + ")";
-      }
-      btn.textContent = musicMuted ? "[ UNMUTE ]" : "[ MUTE ]";
+      updateBoomboxButton();
     }
 
     // === PIXEL STAGE ===
     const canvas = document.getElementById("pixelStage");
+    const screenBox = document.getElementById("screenBox");
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
@@ -526,6 +514,16 @@ From girthy mega Brenda</p>
     function px(x, y, w, h, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function positionBoomboxButton(boomboxX, boomboxY) {
+      if (!musicStarted) return;
+      const boxRect = screenBox.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+      const leftPx = canvasRect.left - boxRect.left + ((boomboxX + 11) / W) * canvasRect.width;
+      const topPx = canvasRect.top - boxRect.top + ((boomboxY - 6) / H) * canvasRect.height;
+      boomboxToggleBtn.style.left = `${leftPx}px`;
+      boomboxToggleBtn.style.top = `${topPx}px`;
     }
 
     function drawBowlingAlley(tick) {
@@ -565,7 +563,7 @@ From girthy mega Brenda</p>
       px(11, FLOOR_Y - 3, 1, 1, "#090a0f");
     }
 
-    function drawBoombox(x, y, playing, tick) {
+    function drawBoombox(x, y, activeAndPlaying, tick) {
       const bx = Math.round(x);
       const by = Math.round(y);
       px(bx, by, 22, 11, "#252a3a");
@@ -574,21 +572,23 @@ From girthy mega Brenda</p>
       px(bx + 5, by - 2, 12, 1, "#5c6682");
       px(bx + 2, by + 2, 5, 7, "#141722");
       px(bx + 15, by + 2, 5, 7, "#141722");
-      const pulse = playing && !musicMuted && tick % 4 < 2 ? 1 : 0;
+      const pulse = activeAndPlaying && tick % 4 < 2 ? 1 : 0;
       px(bx + 3 + pulse, by + 3 + pulse, 3 - pulse, 5 - pulse, "#67e8f9");
       px(bx + 16 + pulse, by + 3 + pulse, 3 - pulse, 5 - pulse, "#ff6b9d");
       px(bx + 8, by + 3, 6, 5, "#11131c");
       px(bx + 9, by + 4, 4, 3, "#f7c948");
-      const reelSpin = playing ? (tick % 2 === 0 ? "#141722" : "#ff6b9d") : "#141722";
+      const reelSpin = activeAndPlaying ? (tick % 2 === 0 ? "#141722" : "#ff6b9d") : "#141722";
       px(bx + 9, by + 5, 1, 1, reelSpin);
       px(bx + 12, by + 5, 1, 1, reelSpin);
 
-      if (playing && !musicMuted) {
+      if (activeAndPlaying) {
         const ny = by - 5 - (tick % 10);
         const nx = bx + 10 + Math.round(Math.sin(tick * 0.5) * 3);
         px(nx, ny, 2, 3, "#ffd43b");
         px(nx + 2, ny, 2, 1, "#ffd43b");
       }
+
+      positionBoomboxButton(bx, by);
     }
 
     // Boy: lightskin, black hair, blue eyes
@@ -842,7 +842,7 @@ From girthy mega Brenda</p>
       const boyX = 32;
       const boyY = FLOOR_Y - 32;
       drawPixelBoy(boyX, boyY, bob);
-      drawBoombox(boyX + 24, FLOOR_Y - 11, musicPlaying, state.tick);
+      drawBoombox(boyX + 24, FLOOR_Y - 11, musicStarted && !musicPaused, state.tick);
 
       if (state.phase !== "cassette") {
         const girlY = FLOOR_Y - 32;
@@ -1209,7 +1209,6 @@ From girthy mega Brenda</p>
     }
 
     renderControls();
-    updateMusicTag();
     setInterval(() => {
       update();
       render();

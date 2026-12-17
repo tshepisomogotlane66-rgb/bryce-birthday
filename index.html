@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BDAY</title>
+  <title>BELATED_BDAY</title>
   <style>
     :root {
       --bg: #050508;
@@ -40,15 +40,10 @@
 
     .header {
       flex: 0 0 auto;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
+      height: 32px;
       padding: 8px 16px;
       background: #090a0f;
       border-bottom: 2px solid var(--border);
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      color: var(--muted);
     }
 
     .screen-box {
@@ -234,7 +229,7 @@
       width: 100%;
       max-width: 560px;
       flex: 1 1 auto;
-      max-height: 68vh;
+      max-height: 72vh;
       aspect-ratio: 4 / 3;
       border: 3px solid var(--border);
       background: #040507;
@@ -277,20 +272,13 @@
 
     .controls-bar {
       flex: 0 0 auto;
-      padding: 10px 16px 14px;
+      padding: 12px 16px 14px;
       background: #090a0f;
       border-top: 2px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-    }
-
-    .prompt-txt {
-      font-size: 12px;
-      color: var(--muted);
-      min-height: 16px;
-      text-align: center;
+      justify-content: center;
     }
 
     .btn-group {
@@ -341,9 +329,7 @@
 </head>
 <body>
   <div class="cabinet">
-    <div class="header">
-      <span id="stageCode">00_CASSETTE</span>
-    </div>
+    <div class="header"></div>
 
     <div class="screen-box" id="screenBox">
       <canvas id="pixelStage" width="200" height="100"></canvas>
@@ -384,12 +370,10 @@ From girthy mega Brenda</p>
           <button type="button" onclick="flipCam()">[ FLIP ]</button>
           <button type="button" onclick="closeCam()">[ CLOSE ]</button>
         </div>
-        <div class="prompt-txt" id="camStatus"></div>
       </div>
     </div>
 
     <div class="controls-bar">
-      <div class="prompt-txt" id="promptTxt"></div>
       <div class="btn-group" id="btnGroup"></div>
     </div>
   </div>
@@ -506,8 +490,6 @@ From girthy mega Brenda</p>
     const H = canvas.height;
     const FLOOR_Y = 78;
 
-    const stageCode = document.getElementById("stageCode");
-    const promptTxt = document.getElementById("promptTxt");
     const btnGroup = document.getElementById("btnGroup");
     const bubbleEl = document.getElementById("bubble");
 
@@ -763,7 +745,7 @@ From girthy mega Brenda</p>
         return;
       }
 
-      const showPhases = ["wish", "flame_out", "party", "ask_photo"];
+      const showPhases = ["wish", "flame_out", "party", "ask_photo", "done"];
       if (!showPhases.includes(state.phase)) {
         bubbleEl.classList.remove("show");
         return;
@@ -777,6 +759,8 @@ From girthy mega Brenda</p>
         bubbleEl.textContent = "tap the letter from girthy mega Brenda!";
       } else if (state.phase === "ask_photo") {
         bubbleEl.textContent = "wanna take a photo together?";
+      } else if (state.phase === "done") {
+        bubbleEl.textContent = "thank you";
       }
       bubbleEl.classList.add("show");
     }
@@ -861,8 +845,6 @@ From girthy mega Brenda</p>
       for (const c of state.confetti) {
         px(c.x, c.y, c.w, c.h, c.color);
       }
-
-      stageCode.textContent = state.phase.toUpperCase();
     }
 
     canvas.addEventListener("click", (e) => {
@@ -895,10 +877,8 @@ From girthy mega Brenda</p>
 
     function renderControls() {
       btnGroup.innerHTML = "";
-      promptTxt.textContent = "";
 
       if (state.phase === "cassette") {
-        promptTxt.textContent = "cassette loaded into the boombox—hit play to start the song";
         const b = document.createElement("button");
         b.className = "primary";
         b.textContent = "[ PLAY ]";
@@ -907,34 +887,25 @@ From girthy mega Brenda</p>
         return;
       }
 
-      if (state.phase === "entering") {
-        promptTxt.textContent = "celebratin' your birthday...";
-        return;
-      }
-
       if (state.phase === "wish") {
-        promptTxt.textContent = "tap the candle flame to blow it out";
         const b = document.createElement("button");
         b.className = "primary";
         b.textContent = "[ BLOW FLAME ]";
         b.onclick = blowOutFlame;
         btnGroup.appendChild(b);
       } else if (state.phase === "flame_out") {
-        promptTxt.textContent = "candles out!";
         const b = document.createElement("button");
         b.className = "primary";
         b.textContent = "[ PARTY TIME ]";
         b.onclick = startParty;
         btnGroup.appendChild(b);
       } else if (state.phase === "party") {
-        promptTxt.textContent = "she handed over a letter";
         const b = document.createElement("button");
         b.className = "primary";
         b.textContent = "[ OPEN LETTER ]";
         b.onclick = openLetter;
         btnGroup.appendChild(b);
       } else if (state.phase === "ask_photo") {
-        promptTxt.textContent = "wanna take a photo together?";
         const b = document.createElement("button");
         b.className = "primary";
         b.textContent = "[ TAKE PHOTO ]";
@@ -1090,7 +1061,6 @@ From girthy mega Brenda</p>
     }
 
     async function initCam() {
-      const camStatus = document.getElementById("camStatus");
       const video = document.getElementById("camVideo");
       const preview = document.getElementById("camPreview");
 
@@ -1105,21 +1075,18 @@ From girthy mega Brenda</p>
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        camStatus.textContent = "Camera requires https:// in Safari or Chrome.";
         return;
       }
 
       try {
-        camStatus.textContent = "Opening camera...";
         stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode },
           audio: false
         });
         video.srcObject = stream;
         video.classList.toggle("mirrored", facingMode === "user");
-        camStatus.textContent = "Balloons & confetti ready! Tap [ SNAP ]";
       } catch (err) {
-        camStatus.textContent = "Camera permission denied or unavailable (" + err.name + ").";
+        // Ignore camera error without extra text
       }
     }
 
@@ -1132,7 +1099,6 @@ From girthy mega Brenda</p>
       const video = document.getElementById("camVideo");
       const preview = document.getElementById("camPreview");
       const saveCanvas = document.getElementById("saveCanvas");
-      const camStatus = document.getElementById("camStatus");
 
       const w = video.videoWidth || 640;
       const h = video.videoHeight || 480;
@@ -1191,7 +1157,6 @@ From girthy mega Brenda</p>
       saveLink.style.display = "inline-block";
       document.getElementById("snapBtn").style.display = "none";
       document.getElementById("retakeBtn").style.display = "inline-block";
-      camStatus.textContent = "Tap [ SAVE PICTURE ] to download your birthday photo!";
     }
 
     function retakePhoto() {
@@ -1206,6 +1171,9 @@ From girthy mega Brenda</p>
         stream = null;
       }
       document.getElementById("camModal").classList.remove("open");
+      state.phase = "done";
+      renderControls();
+      updateBubble();
     }
 
     renderControls();

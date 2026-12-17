@@ -303,6 +303,7 @@
       flex-wrap: wrap;
       gap: 10px;
       justify-content: center;
+      align-items: center;
     }
 
     button {
@@ -331,6 +332,16 @@
     button.primary:hover {
       background: #ff87b0;
     }
+
+    button.save-btn {
+      background: var(--gold);
+      border-color: #fff3b0;
+      color: #141218;
+    }
+
+    button.save-btn:hover {
+      background: #ffe066;
+    }
   </style>
 </head>
 <body>
@@ -338,7 +349,7 @@
     <div class="header">
       <span>BOWLING_ALLEY // BELATED_BDAY.EXE</span>
       <div class="header-right">
-        <span id="musicTag">MUSIC: OFF</span>
+        <span id="musicTag">TUNE: CASSETTE READY</span>
         <button type="button" class="mini-btn" id="muteBtn" onclick="toggleMute()">[ MUTE ]</button>
         <span id="stageCode">00_CASSETTE</span>
       </div>
@@ -378,7 +389,7 @@ From girthy mega Brenda</p>
           <button type="button" id="snapBtn" class="primary" onclick="snapPhoto()">[ SNAP ]</button>
           <button type="button" id="retakeBtn" style="display:none;" onclick="retakePhoto()">[ RETAKE ]</button>
           <a id="saveLink" download="bryce-birthday-photo.png" style="display:none;">
-            <button type="button" class="primary">[ SAVE ]</button>
+            <button type="button" class="save-btn">[ SAVE PICTURE ]</button>
           </a>
           <button type="button" onclick="flipCam()">[ FLIP ]</button>
           <button type="button" onclick="closeCam()">[ CLOSE ]</button>
@@ -393,70 +404,94 @@ From girthy mega Brenda</p>
     </div>
   </div>
 
+  <!-- Upload your actual MP3 file to the same GitHub folder as index.html -->
+  <audio id="cassetteAudio" loop preload="auto"></audio>
   <canvas id="saveCanvas" style="display:none;"></canvas>
 
   <script>
-    // === REGULAR SHOW BIRTHDAY TUNE ("Today's gonna be a-ok / 'Cause we're celebratin' your birthday") ===
-    let audioCtx = null;
+    // === POINT THIS TO YOUR REAL MP3 FILE IN THE SAME GITHUB REPO ===
+    const SONG_FILE = "birthday-song.mp3";
+
+    const cassetteAudio = document.getElementById("cassetteAudio");
+    cassetteAudio.src = SONG_FILE;
+
+    let usingRealSong = false;
     let musicPlaying = false;
     let musicMuted = false;
+
+    cassetteAudio.addEventListener("canplaythrough", () => {
+      usingRealSong = true;
+      updateMusicTag();
+    });
+
+    cassetteAudio.addEventListener("error", () => {
+      usingRealSong = false;
+      updateMusicTag();
+    });
+
+    // Fallback synth if SONG_FILE is not uploaded yet
+    let audioCtx = null;
     let noteTimer = null;
     let noteStep = 0;
-
-    // Upbeat synth riff in C major (0 = rest)
-    const MELODY = [
+    const FALLBACK_NOTES = [
       523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 783.99, 0,
-      698.46, 880.00, 1046.50, 880.00, 783.99, 659.25, 523.25, 0,
-      587.33, 783.99, 987.77, 783.99, 698.46, 783.99, 880.00, 0,
-      783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50, 0
+      698.46, 880.00, 1046.50, 880.00, 783.99, 659.25, 523.25, 0
     ];
 
-    function playTone(freq, duration = 0.19) {
-      if (!audioCtx || musicMuted || !freq) return;
+    function playFallbackTone(freq, duration = 0.18) {
+      if (!audioCtx || musicMuted || usingRealSong || !freq) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "square";
+      osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, now);
-
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(0.04, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(now);
       osc.stop(now + duration + 0.02);
     }
 
-    function startMusic() {
+    function startFallbackLoop() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      if (!musicPlaying) {
-        musicPlaying = true;
-        noteStep = 0;
-        playTone(MELODY[noteStep % MELODY.length], 0.2);
-        noteStep++;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!noteTimer) {
         noteTimer = setInterval(() => {
-          if (musicPlaying && !musicMuted) {
-            playTone(MELODY[noteStep % MELODY.length], 0.2);
+          if (musicPlaying && !musicMuted && !usingRealSong) {
+            playFallbackTone(FALLBACK_NOTES[noteStep % FALLBACK_NOTES.length], 0.18);
             noteStep++;
           }
-        }, 235);
+        }, 240);
       }
-      updateMusicTag();
+    }
+
+    function startMusic() {
+      musicPlaying = true;
+      cassetteAudio.muted = musicMuted;
+
+      cassetteAudio.play().then(() => {
+        usingRealSong = true;
+        updateMusicTag();
+      }).catch(() => {
+        usingRealSong = false;
+        startFallbackLoop();
+        updateMusicTag();
+      });
     }
 
     function toggleMute() {
       musicMuted = !musicMuted;
-      if (!musicMuted && musicPlaying && audioCtx && audioCtx.state === "suspended") {
-        audioCtx.resume();
+      cassetteAudio.muted = musicMuted;
+      if (!musicMuted && musicPlaying) {
+        if (usingRealSong) {
+          cassetteAudio.play().catch(() => {});
+        } else if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
       }
       updateMusicTag();
     }
@@ -468,8 +503,10 @@ From girthy mega Brenda</p>
         tag.textContent = "TUNE: CASSETTE READY";
       } else if (musicMuted) {
         tag.textContent = "TUNE: MUTED";
+      } else if (usingRealSong) {
+        tag.textContent = "TUNE: PLAYING " + SONG_FILE.toUpperCase();
       } else {
-        tag.textContent = "TUNE: CELEBRATIN' BDAY";
+        tag.textContent = "TUNE: SYNTH (ADD " + SONG_FILE.toUpperCase() + ")";
       }
       btn.textContent = musicMuted ? "[ UNMUTE ]" : "[ MUTE ]";
     }
@@ -946,7 +983,7 @@ From girthy mega Brenda</p>
       updateBubble();
     }
 
-    // === CAMERA BOOTH WITH LIVE BALLOONS & CONFETTI ===
+    // === CAMERA BOOTH WITH LIVE BALLOONS, CONFETTI & SAVE ===
     const camFxCanvas = document.getElementById("camFxCanvas");
     const fxCtx = camFxCanvas.getContext("2d");
     const CFX_W = camFxCanvas.width;
@@ -984,7 +1021,6 @@ From girthy mega Brenda</p>
 
     function stepAndDrawCamFx(targetCtx, tw, th, isSnapshot = false) {
       camTick++;
-      const bColors = ["#ff6b9d", "#ffd43b", "#67e8f9", "#c4b5fd", "#86efac"];
       const sx = tw / CFX_W;
       const sy = th / CFX_H;
 
@@ -1155,7 +1191,7 @@ From girthy mega Brenda</p>
       saveLink.style.display = "inline-block";
       document.getElementById("snapBtn").style.display = "none";
       document.getElementById("retakeBtn").style.display = "inline-block";
-      camStatus.textContent = "Tap [ SAVE ] to keep your birthday photo!";
+      camStatus.textContent = "Tap [ SAVE PICTURE ] to download your birthday photo!";
     }
 
     function retakePhoto() {

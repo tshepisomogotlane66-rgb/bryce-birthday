@@ -13,6 +13,7 @@
       --muted: #8b92ab;
       --pink: #ff6b9d;
       --cyan: #67e8f9;
+      --gold: #ffd43b;
     }
 
     * { box-sizing: border-box; }
@@ -172,7 +173,7 @@
 
     .letter-box {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: #141722;
       color: #f4f5fa;
       border: 3px solid var(--pink);
@@ -184,15 +185,36 @@
       font-size: 12px;
       font-weight: bold;
       color: var(--pink);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       letter-spacing: 0.05em;
     }
 
     .letter-msg {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       white-space: pre-wrap;
       font-size: 14px;
       line-height: 1.55;
+    }
+
+    .iou-card {
+      background: #1b2030;
+      border: 2px dashed var(--gold);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #fff8dc;
+    }
+
+    .iou-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #141218;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 6px;
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
     }
 
     .cam-modal {
@@ -331,7 +353,15 @@
       <div class="letter-modal" id="letterModal">
         <div class="letter-box">
           <div class="letter-top">[ BIRTHDAY_LETTER.TXT ]</div>
-          <p class="letter-msg" id="letterMsg"></p>
+          <p class="letter-msg">Oh Bryce!!!
+
+Happy belated befday man. Sorry this came a bit late, we don't rush perfection. You're lowkey kinda cool
+
+From girthy mega Brenda</p>
+          <div class="iou-card">
+            <div class="iou-badge">[ OFFICIAL IOU // 1 BIRTHDAY GIFT ]</div>
+            <div>I owe you one official birthday gift whenever we link up — but let's be fr, the greatest gift you'll ever get is meeting me.</div>
+          </div>
           <button type="button" class="primary" onclick="closeLetter()">[ EXIT LETTER ]</button>
         </div>
       </div>
@@ -366,40 +396,31 @@
   <canvas id="saveCanvas" style="display:none;"></canvas>
 
   <script>
-    // === EDIT YOUR MESSAGE FOR BRYCE HERE ===
-    const MESSAGE_FOR_BRYCE = `Hey Bryce,
-
-Happy belated birthday!! Hope you're doing well and that this year brings you lots of good moments, laughs, and everything you're wishing for.
-
-— me`;
-
-    document.getElementById("letterMsg").textContent = MESSAGE_FOR_BRYCE;
-
-    // === BUILT-IN CHIPTUNE / LOFI LOOP (WEB AUDIO) ===
+    // === REGULAR SHOW BIRTHDAY TUNE ("Today's gonna be a-ok / 'Cause we're celebratin' your birthday") ===
     let audioCtx = null;
     let musicPlaying = false;
     let musicMuted = false;
     let noteTimer = null;
     let noteStep = 0;
 
-    // Gentle upbeat birthday/arcade melody frequencies (Hz), 0 = rest
+    // Upbeat synth riff in C major (0 = rest)
     const MELODY = [
-      523.25, 523.25, 587.33, 523.25, 698.46, 659.25, 0,
-      523.25, 523.25, 587.33, 523.25, 783.99, 698.46, 0,
-      523.25, 523.25, 1046.5, 880.00, 698.46, 659.25, 587.33,
-      932.33, 932.33, 880.00, 698.46, 783.99, 698.46, 0
+      523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 783.99, 0,
+      698.46, 880.00, 1046.50, 880.00, 783.99, 659.25, 523.25, 0,
+      587.33, 783.99, 987.77, 783.99, 698.46, 783.99, 880.00, 0,
+      783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50, 0
     ];
 
-    function playTone(freq, duration = 0.2) {
+    function playTone(freq, duration = 0.19) {
       if (!audioCtx || musicMuted || !freq) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = "triangle";
+      osc.type = "square";
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.06, now + 0.02);
+      gain.gain.linearRampToValueAtTime(0.04, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
 
       osc.connect(gain);
@@ -420,14 +441,14 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       if (!musicPlaying) {
         musicPlaying = true;
         noteStep = 0;
-        playTone(MELODY[noteStep % MELODY.length], 0.24);
+        playTone(MELODY[noteStep % MELODY.length], 0.2);
         noteStep++;
         noteTimer = setInterval(() => {
           if (musicPlaying && !musicMuted) {
-            playTone(MELODY[noteStep % MELODY.length], 0.24);
+            playTone(MELODY[noteStep % MELODY.length], 0.2);
             noteStep++;
           }
-        }, 280);
+        }, 235);
       }
       updateMusicTag();
     }
@@ -444,11 +465,11 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       const tag = document.getElementById("musicTag");
       const btn = document.getElementById("muteBtn");
       if (!musicPlaying) {
-        tag.textContent = "MUSIC: READY";
+        tag.textContent = "TUNE: CASSETTE READY";
       } else if (musicMuted) {
-        tag.textContent = "MUSIC: MUTED";
+        tag.textContent = "TUNE: MUTED";
       } else {
-        tag.textContent = "MUSIC: PLAYING";
+        tag.textContent = "TUNE: CELEBRATIN' BDAY";
       }
       btn.textContent = musicMuted ? "[ UNMUTE ]" : "[ MUTE ]";
     }
@@ -456,8 +477,8 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
     // === PIXEL STAGE ===
     const canvas = document.getElementById("pixelStage");
     const ctx = canvas.getContext("2d");
-    const W = canvas.width;  // 200 wide pixels for laptop screen
-    const H = canvas.height; // 100 pixels tall
+    const W = canvas.width;
+    const H = canvas.height;
     const FLOOR_Y = 78;
 
     const stageCode = document.getElementById("stageCode");
@@ -501,37 +522,30 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
         px(lx + 18, FLOOR_Y + 6, 2, 2, "#e6ccb2");
       });
 
-      // Bowling ball on left rack
       px(8, FLOOR_Y - 6, 6, 6, "#3b82f6");
       px(10, FLOOR_Y - 5, 1, 1, "#090a0f");
       px(12, FLOOR_Y - 5, 1, 1, "#090a0f");
       px(11, FLOOR_Y - 3, 1, 1, "#090a0f");
     }
 
-    // Boombox + cassette tape
     function drawBoombox(x, y, playing, tick) {
       const bx = Math.round(x);
       const by = Math.round(y);
-      // Outer body
       px(bx, by, 22, 11, "#252a3a");
       px(bx + 1, by + 1, 20, 9, "#3b4259");
-      // Handle
       px(bx + 4, by - 3, 14, 3, "#1a1e2b");
       px(bx + 5, by - 2, 12, 1, "#5c6682");
-      // Left & right speakers
       px(bx + 2, by + 2, 5, 7, "#141722");
       px(bx + 15, by + 2, 5, 7, "#141722");
       const pulse = playing && !musicMuted && tick % 4 < 2 ? 1 : 0;
       px(bx + 3 + pulse, by + 3 + pulse, 3 - pulse, 5 - pulse, "#67e8f9");
       px(bx + 16 + pulse, by + 3 + pulse, 3 - pulse, 5 - pulse, "#ff6b9d");
-      // Center cassette deck
       px(bx + 8, by + 3, 6, 5, "#11131c");
       px(bx + 9, by + 4, 4, 3, "#f7c948");
       const reelSpin = playing ? (tick % 2 === 0 ? "#141722" : "#ff6b9d") : "#141722";
       px(bx + 9, by + 5, 1, 1, reelSpin);
       px(bx + 12, by + 5, 1, 1, reelSpin);
 
-      // Floating music notes when playing
       if (playing && !musicMuted) {
         const ny = by - 5 - (tick % 10);
         const nx = bx + 10 + Math.round(Math.sin(tick * 0.5) * 3);
@@ -664,7 +678,6 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       px(lx + 6, ly + 5, 2, 2, "#ff6b9d");
     }
 
-    // Phases: "cassette" -> "entering" -> "wish" -> "flame_out" -> "party" -> "ask_photo"
     let state = {
       phase: "cassette",
       girlX: W + 12,
@@ -720,11 +733,11 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       }
 
       if (state.phase === "wish") {
-        bubbleEl.textContent = "happy belated birthday Bryce!";
+        bubbleEl.textContent = "today's gonna be a-ok 'cause we're celebratin' your birthday, Bryce!";
       } else if (state.phase === "flame_out") {
         bubbleEl.textContent = "nice! press party time!";
       } else if (state.phase === "party") {
-        bubbleEl.textContent = "tap the letter to read it!";
+        bubbleEl.textContent = "tap the letter from girthy mega Brenda!";
       } else if (state.phase === "ask_photo") {
         bubbleEl.textContent = "wanna take a photo together?";
       }
@@ -858,7 +871,7 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       }
 
       if (state.phase === "entering") {
-        promptTxt.textContent = "tunes rolling...";
+        promptTxt.textContent = "celebratin' your birthday...";
         return;
       }
 
@@ -995,7 +1008,6 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
         });
       }
 
-      // Draw pixel balloons
       camBalloons.forEach(b => {
         const bx = (b.x + Math.sin(b.phase) * 3) * sx;
         const by = b.y * sy;
@@ -1010,7 +1022,6 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
         targetCtx.fillRect(bx + bw / 2 - 0.5 * sx, by + bh, 1 * sx, 8 * sy);
       });
 
-      // Draw pixel confetti
       camConfetti.forEach(c => {
         targetCtx.fillStyle = c.color;
         targetCtx.fillRect(c.x * sx, c.y * sy, c.size * sx, (c.size * 0.7) * sy);
@@ -1106,10 +1117,8 @@ Happy belated birthday!! Hope you're doing well and that this year brings you lo
       }
       sCtx.restore();
 
-      // Bake balloons & confetti onto saved photo
       stepAndDrawCamFx(sCtx, w, h, true);
 
-      // Stamp pixel girl card into bottom-right
       const cw = Math.round(w * 0.24);
       const ch = Math.round(h * 0.42);
       const cx = w - cw - Math.round(w * 0.03);
